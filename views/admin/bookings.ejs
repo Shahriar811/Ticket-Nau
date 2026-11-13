@@ -1,0 +1,115 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 24px 80px;">
+  <%- include('../partials/admin-nav') %>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 3rem; margin-bottom: 6px;">Customer Bookings & Ticket Sales</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Detailed ledger of who bought which seats, ticket verification codes, and transaction records.
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 16px; align-items: center;">
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: var(--radius-sm); text-align: right;">
+        <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Total Sold</span>
+        <strong style="font-size: 1.2rem; color: var(--accent-gold);"><%= totalTickets %> Tickets</strong>
+      </div>
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: var(--radius-sm); text-align: right;">
+        <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Demo booking value</span>
+        <strong style="font-size: 1.2rem; color: var(--accent-emerald);"><%= formatCurrency(totalRevenue) %></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+    <form action="/admin/bookings" method="GET" style="display: flex; gap: 12px; flex: 1; flex-wrap: wrap;">
+
+      <div style="min-width: 220px;">
+        <select name="movie_id" class="form-control" onchange="this.form.submit()" style="padding: 8px 12px;">
+          <option value="">All Movies</option>
+          <% movies.forEach(m => { %>
+            <option value="<%= m.id %>" <%= selectedMovie == m.id ? 'selected' : '' %>><%= m.title %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div style="position: relative; flex: 1; min-width: 240px;">
+        <input type="text" name="search" value="<%= searchQuery %>" class="form-control" placeholder="Search customer name, email, or ticket code..." style="padding-left: 36px; padding-top: 8px; padding-bottom: 8px;">
+        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted);"></i>
+      </div>
+
+      <button type="submit" class="btn btn-sm btn-outline">Filter</button>
+      <% if (selectedMovie || searchQuery) { %>
+        <a href="/admin/bookings" class="btn btn-sm btn-outline" style="border-color: rgba(255,255,255,0.1);">Clear</a>
+      <% } %>
+    </form>
+  </div>
+
+  <!-- Bookings Ledger Table -->
+  <% if (bookings && bookings.length > 0) { %>
+    <div class="table-wrap">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Ticket Code</th>
+            <th>Customer Information</th>
+            <th>Movie</th>
+            <th>Auditorium</th>
+            <th>Showtime</th>
+            <th>Seat</th>
+            <th>Price</th>
+            <th>Booking Time</th>
+            <th>Ticket</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bookings.forEach(b => { %>
+            <tr>
+              <td>
+                <span style="font-family: monospace; color: var(--accent-gold); font-weight: 700; font-size: 0.9rem;"><%= b.ticket_code %></span>
+              </td>
+              <td>
+                <strong style="color: #fff; display: block; font-size: 0.95rem;"><%= b.user_name %></strong>
+                <span style="color: var(--text-secondary); font-size: 0.8rem;"><%= b.user_email %></span>
+              </td>
+              <td><%= b.movie_title %></td>
+              <td><%= b.hall_name %></td>
+              <td>
+                <div style="font-size: 0.85rem;"><%= formatDate(b.show_date) %></div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);"><%= formatTime(b.show_time) %></div>
+              </td>
+              <td>
+                <span style="background: rgba(229, 9, 20, 0.2); border: 1px solid rgba(229, 9, 20, 0.4); color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 0.85rem;">
+                  <%= b.seat_row %><%= b.seat_col %>
+                </span>
+              </td>
+              <td style="color: var(--accent-gold); font-weight: 700;">
+                <%= formatCurrency(b.price) %>
+              </td>
+              <td style="font-size: 0.8rem; color: var(--text-muted);">
+                <%= new Date(b.booked_at).toLocaleString() %>
+              </td>
+              <td>
+                <a href="/bookings/ticket/<%= b.ticket_code %>" target="_blank" class="btn btn-sm btn-outline" style="padding: 4px 8px; font-size: 0.75rem;">
+                  <i data-lucide="external-link" style="width: 12px; height: 12px;"></i> View
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 60px; text-align: center; color: var(--text-secondary);">
+      <i data-lucide="receipt" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
+      <h3>No Bookings Matched</h3>
+      <p style="margin-top: 6px;">Try adjusting your search keywords or filter selection.</p>
+      <a href="/admin/bookings" class="btn btn-sm btn-primary" style="margin-top: 16px;">Reset Filter</a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

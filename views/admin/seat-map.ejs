@@ -1,0 +1,181 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 24px 80px;">
+  <%- include('../partials/admin-nav') %>
+
+  <!-- Header -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">
+        <a href="/admin/shows" style="color: var(--text-secondary);">Showtimes</a> / <span style="color: var(--accent-gold);">Seat map</span>
+      </div>
+      <h1 style="font-size: 2.8rem; margin-bottom: 6px;"><%= showtime.movie_title %></h1>
+      <div style="display: flex; gap: 14px; color: var(--text-secondary); font-size: 0.9rem; flex-wrap: wrap;">
+        <span><i data-lucide="tv" style="width: 14px; height: 14px; display: inline; vertical-align: middle;"></i> <%= showtime.hall_name %> (<%= showtime.screen_type %>)</span>
+        <span>•</span>
+        <span><i data-lucide="calendar" style="width: 14px; height: 14px; display: inline; vertical-align: middle;"></i> <%= formatDate(showtime.show_date) %></span>
+        <span>•</span>
+        <span><i data-lucide="clock" style="width: 14px; height: 14px; display: inline; vertical-align: middle;"></i> <%= formatTime(showtime.show_time) %></span>
+      </div>
+    </div>
+
+    <a href="/admin/shows" class="btn btn-outline">
+      <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i> Back to Showtimes
+    </a>
+  </div>
+
+  <!-- Occupancy Metrics Bar -->
+  <div class="stats-grid" style="margin-bottom: 30px;">
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <i data-lucide="armchair"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= takenCount %> / <%= totalSeats %></div>
+        <div class="stat-label">Seats Reserved</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-green">
+        <i data-lucide="check-circle"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= availableCount %></div>
+        <div class="stat-label">Seats Available</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-gold">
+        <i data-lucide="percent"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= occupancyRate %>%</div>
+        <div class="stat-label">Hall Occupancy</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-blue">
+        <i data-lucide="coins"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= formatCurrency(revenue) %></div>
+        <div class="stat-label">Booked value</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Seat Matrix Layout with Inspector Sidebar -->
+  <div class="seat-booking-layout">
+    <!-- Seat Grid Section -->
+    <div>
+      <div class="cinema-screen-wrap">
+        <div class="cinema-screen">Screen</div>
+        <div class="screen-glow"></div>
+      </div>
+
+      <div class="seat-grid-container">
+        <%- include('../partials/seat-grid', { showtime, bookedMap: seatMap, inspector: true }) %>
+
+        <div class="seat-legend">
+          <div class="legend-item">
+            <span class="legend-swatch" style="background: var(--seat-available);"></span>
+            <span>Available Seat (<%= availableCount %>)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch is-selected"></span>
+            <span>Reserved (<%= takenCount %>)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seat Inspector Details Card -->
+    <div>
+      <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; position: sticky; top: 100px;">
+        <h3 style="font-size: 1.2rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="user-check" style="color: var(--accent-red); width: 18px; height: 18px;"></i>
+          Seat Patron Inspector
+        </h3>
+
+        <div id="inspectorEmptyState" style="text-align: center; padding: 40px 10px; color: var(--text-muted); font-size: 0.9rem;">
+          <i data-lucide="mouse-pointer" style="width: 32px; height: 32px; margin-bottom: 10px; opacity: 0.5;"></i>
+          <p>Select a reserved seat to view the booking details.</p>
+        </div>
+
+        <div id="inspectorDetails" style="display: none;">
+          <div style="background: var(--bg-tertiary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 16px;">
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Selected Seat</div>
+            <div id="inspectSeatName" style="font-family: var(--font-display); font-size: 2.2rem; color: var(--accent-red); line-height: 1.1; margin-top: 4px;"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Customer Name</span>
+              <strong id="inspectUserName" style="font-size: 0.95rem; color: #fff;"></strong>
+            </div>
+
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Customer Email</span>
+              <span id="inspectUserEmail" style="font-size: 0.85rem; color: var(--text-secondary);"></span>
+            </div>
+
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Ticket Reference Code</span>
+              <span id="inspectTicketCode" style="font-family: monospace; font-size: 0.95rem; color: var(--accent-gold); font-weight: 700;"></span>
+            </div>
+
+            <div>
+              <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Booking Timestamp</span>
+              <span id="inspectBookedAt" style="font-size: 0.8rem; color: var(--text-secondary);"></span>
+            </div>
+          </div>
+
+          <a id="inspectTicketLink" href="#" target="_blank" class="btn btn-primary" style="width: 100%;">
+            <i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Open Customer Ticket
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const emptyState = document.getElementById('inspectorEmptyState');
+    const detailsState = document.getElementById('inspectorDetails');
+    const seatNameEl = document.getElementById('inspectSeatName');
+    const userNameEl = document.getElementById('inspectUserName');
+    const userEmailEl = document.getElementById('inspectUserEmail');
+    const ticketCodeEl = document.getElementById('inspectTicketCode');
+    const bookedAtEl = document.getElementById('inspectBookedAt');
+    const ticketLinkEl = document.getElementById('inspectTicketLink');
+
+    document.querySelectorAll('.seat-btn[data-taken="true"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const seat = btn.getAttribute('data-seat');
+        const name = btn.getAttribute('data-user-name');
+        const email = btn.getAttribute('data-user-email');
+        const code = btn.getAttribute('data-ticket-code');
+        const bookedAt = btn.getAttribute('data-booked-at');
+
+        seatNameEl.textContent = 'Seat ' + seat;
+        userNameEl.textContent = name || 'Anonymous';
+        userEmailEl.textContent = email || 'N/A';
+        ticketCodeEl.textContent = code || 'N/A';
+        bookedAtEl.textContent = bookedAt ? new Date(bookedAt.replace(' ', 'T') + 'Z').toLocaleString(undefined, { timeZone: <%- JSON.stringify(cinemaTimeZone) %> }) : 'N/A';
+        ticketLinkEl.href = '/bookings/ticket/' + code;
+
+        emptyState.style.display = 'none';
+        detailsState.style.display = 'block';
+
+        // Highlight selected inspector seat
+        document.querySelectorAll('.seat-btn').forEach(seat => seat.setAttribute('aria-pressed', String(seat === btn)));
+      });
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,28 @@
+<div class="seat-grid-scroll" tabindex="0" role="region" aria-label="Auditorium seat map">
+  <div class="seat-matrix">
+    <% for (let index = 0; index < showtime.hall_rows; index++) {
+      const row = seatRowLabel(index);
+      const middle = Math.ceil(showtime.hall_cols / 2);
+    %>
+      <div class="seat-row">
+        <span class="row-label" aria-hidden="true"><%= row %></span>
+        <div class="seat-group">
+          <% for (let col = 1; col <= showtime.hall_cols; col++) {
+            const seat = row + col;
+            const booking = bookedMap[seat];
+            const label = 'Seat ' + seat + (booking ? booking.isMine ? ', your ticket' : ', booked' : ', available');
+          %>
+            <button type="button" class="seat-btn <%= booking ? inspector ? 'reserved-seat' : 'occupied' : '' %> <%= booking?.isMine ? 'mine' : '' %><%= col === middle + 1 ? ' after-aisle' : '' %>"
+              data-seat="<%= seat %>" data-row="<%= row %>" data-col="<%= col %>" title="<%= label %>" aria-label="<%= label %>" aria-pressed="false"
+              <%= inspector ? booking ? '' : 'disabled' : booking ? 'disabled' : '' %>
+              <% if (inspector && booking) { %>
+                data-taken="true" data-user-name="<%= booking.userName %>" data-user-email="<%= booking.userEmail %>"
+                data-ticket-code="<%= booking.ticketCode %>" data-booked-at="<%= booking.bookedAt %>"
+              <% } %>><%= col %></button>
+          <% } %>
+        </div>
+        <span class="row-label" aria-hidden="true"><%= row %></span>
+      </div>
+    <% } %>
+  </div>
+</div>

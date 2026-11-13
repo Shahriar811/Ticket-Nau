@@ -1,0 +1,111 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 24px 80px;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 3rem; margin-bottom: 8px;">My bookings</h1>
+      <p style="color: var(--text-secondary); font-size: 1rem;">
+        Welcome, <%= user.name %>! View your reservations and print your tickets.
+      </p>
+    </div>
+    <a href="/movies" class="btn btn-primary">
+      <i data-lucide="ticket" style="width: 16px; height: 16px;"></i> Book More Tickets
+    </a>
+  </div>
+
+  <!-- User Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <i data-lucide="ticket"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= totalTickets %></div>
+        <div class="stat-label">Confirmed Tickets</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-gold">
+        <i data-lucide="wallet"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= formatCurrency(totalSpent) %></div>
+        <div class="stat-label">Demo booking value</div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Bookings List -->
+  <h2 style="font-size: 1.8rem; margin-bottom: 20px;">Reservation History</h2>
+
+  <% if (bookings && bookings.length > 0) { %>
+    <div class="table-wrap">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Movie</th>
+            <th>Hall & Format</th>
+            <th>Showtime</th>
+            <th>Seat</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bookings.forEach(b => { %>
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <img src="<%= posterImage(b.poster_url) %>" alt="<%= b.movie_title %>" data-poster style="width: 44px; height: 60px; object-fit: cover; border-radius: var(--radius-sm);">
+                  <div>
+                    <strong style="color: #fff; display: block; font-size: 0.95rem;"><%= b.movie_title %></strong>
+                    <span style="color: var(--text-muted); font-size: 0.75rem;"><%= b.duration %> min</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span style="font-weight: 600;"><%= b.hall_name %></span>
+                <span style="display: block; font-size: 0.75rem; color: var(--accent-red); font-weight: 700;"><%= b.format %></span>
+              </td>
+              <td>
+                <div style="font-size: 0.9rem;"><%= formatDate(b.show_date) %></div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);"><%= formatTime(b.show_time) %></div>
+              </td>
+              <td>
+                <span style="background: rgba(229, 9, 20, 0.2); border: 1px solid rgba(229, 9, 20, 0.4); color: #fff; padding: 4px 10px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.85rem;">
+                  <%= b.seat_row %><%= b.seat_col %>
+                </span>
+              </td>
+              <td style="color: var(--accent-gold); font-weight: 700;">
+                <%= formatCurrency(b.price) %>
+              </td>
+              <td>
+                <span class="format-pill"><%= b.status === 'confirmed' ? 'Confirmed' : 'Cancelled' %></span>
+              </td>
+              <td>
+                <a href="/bookings/ticket/<%= b.ticket_code %>" class="btn btn-sm btn-outline" style="border-color: rgba(255,255,255,0.2);">
+                  <i data-lucide="printer" style="width: 14px; height: 14px;"></i> View Ticket
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 60px; text-align: center; color: var(--text-secondary);">
+      <i data-lucide="ticket-x" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 14px;"></i>
+      <h3>No Bookings Yet</h3>
+      <p style="margin-top: 6px;">You haven't reserved any cinema tickets yet. Explore now playing blockbusters!</p>
+      <a href="/movies" class="btn btn-primary" style="margin-top: 20px;">
+        Browse Movies & Showtimes
+      </a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

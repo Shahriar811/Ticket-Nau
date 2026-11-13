@@ -1,0 +1,10 @@
+<nav class="admin-nav" aria-label="Admin navigation">
+  <strong>Cinema admin</strong>
+  <div class="filter-tabs">
+    <% [['/admin/dashboard', 'Overview', 'layout-dashboard'], ['/admin/movies', 'Movies', 'film'], ['/admin/shows', 'Showtimes', 'calendar-days'], ['/admin/bookings', 'Bookings', 'receipt']].forEach(([url, label, icon]) => {
+      const active = currentPath.startsWith(url) || (url === '/admin/shows' && currentPath.startsWith('/admin/seat-map'));
+    %>
+      <a href="<%= url %>" <%= active ? 'aria-current=page' : '' %>><i data-lucide="<%= icon %>" aria-hidden="true"></i> <%= label %></a>
+    <% }) %>
+  </div>
+</nav>

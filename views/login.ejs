@@ -1,0 +1,67 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="form-card">
+    <h1 class="form-title">Welcome Back</h1>
+    <p class="form-subtitle">Sign in to book seats and find your tickets.</p>
+
+    <% if (error) { %>
+      <div class="alert alert-error">
+        <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <% if (demoMode) { %>
+    <div style="background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 24px;">
+      <div style="font-size: 0.8rem; font-weight: 700; color: var(--accent-gold); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+        <i data-lucide="key" style="width: 14px; height: 14px;"></i> Demo accounts
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn btn-sm btn-gold" id="demoAdminBtn" style="font-size: 0.75rem; flex: 1;">
+          Use demo admin
+        </button>
+        <button type="button" class="btn btn-sm btn-outline" id="demoUserBtn" style="font-size: 0.75rem; flex: 1;">
+          Use demo guest
+        </button>
+      </div>
+    </div>
+
+    <% } %>
+
+    <form action="/auth/login" method="POST">
+      <input type="hidden" name="redirect" value="<%= redirect %>">
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email" id="email" name="email" autocomplete="email" class="form-control" placeholder="name@example.com" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+        <i data-lucide="log-in" style="width: 18px; height: 18px;"></i> Sign In
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-secondary);">
+      Don't have an account? <a href="/auth/register<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>" style="color: var(--accent-red); font-weight: 600;">Create one now</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('demoAdminBtn')?.addEventListener('click', () => {
+    document.getElementById('email').value = 'admin@ticketnau.com';
+    document.getElementById('password').value = 'admin123';
+  });
+  document.getElementById('demoUserBtn')?.addEventListener('click', () => {
+    document.getElementById('email').value = 'user@ticketnau.com';
+    document.getElementById('password').value = 'user123';
+  });
+</script>
+
+<%- include('partials/footer') %>

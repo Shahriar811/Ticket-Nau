@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11100f">
+  <title><%= title %></title>
+  <link rel="icon" href="/images/ticket-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/lucide.min.js" defer></script>
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>" <%= currentPath === '/' ? 'aria-current=page' : '' %>>Home</a>
+        <a href="/movies" class="nav-link <%= currentPath.startsWith('/movies') ? 'active' : '' %>" <%= currentPath.startsWith('/movies') ? 'aria-current=page' : '' %>>Movies</a>
+        <% if (user) { %><a href="/user/dashboard" class="nav-link <%= currentPath.startsWith('/user') ? 'active' : '' %>">My bookings</a><% } %>
+        <% if (user?.role === 'admin') { %><a href="/admin/dashboard" class="nav-link <%= currentPath.startsWith('/admin') ? 'active' : '' %>">Admin</a><% } %>
+      </nav>
+      <div class="nav-auth">
+        <% if (user) { %>
+          <a href="/auth/logout" class="btn btn-sm btn-outline"><i data-lucide="log-out" aria-hidden="true"></i> Sign out</a>
+        <% } else { %>
+          <a href="/auth/login" class="nav-link">Sign in</a>
+          <a href="/auth/register" class="btn btn-sm btn-primary"><i data-lucide="user-plus" aria-hidden="true"></i> Sign up</a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+  <main id="main-content">

@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+
+<div class="container page-shell">
+  <%- include('../partials/admin-nav') %>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 3rem; margin-bottom: 6px;">Manage Cinema Movies</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Add movies from TMDB API, edit metadata, upload posters, update trailer links, and schedule slots.
+      </p>
+    </div>
+
+    <a href="/admin/movies/add" class="btn btn-primary">
+      <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> Add New Movie
+    </a>
+  </div>
+
+  <% if (success) { %><p class="alert alert-success" role="status"><%= success %></p><% } %>
+
+  <% if (movies && movies.length > 0) { %>
+    <div class="table-wrap">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Movie</th>
+            <th>Duration & Genre</th>
+            <th>Status</th>
+            <th>Rating</th>
+            <th>Upcoming shows</th>
+            <th>Tickets Sold</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% movies.forEach(m => { %>
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <img src="<%= posterImage(m.poster_url) %>" alt="<%= m.title %>" data-poster style="width: 45px; height: 65px; object-fit: cover; border-radius: var(--radius-sm);">
+                  <div>
+                    <strong style="color: #fff; font-size: 0.95rem; display: block;"><%= m.title %></strong>
+                    <% if (m.tmdb_id) { %>
+                      <span style="font-size: 0.7rem; color: var(--accent-blue); background: rgba(59, 130, 246, 0.1); padding: 1px 6px; border-radius: 4px;">
+                        TMDB #<%= m.tmdb_id %>
+                      </span>
+                    <% } %>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div style="font-size: 0.85rem;"><%= m.duration %> Minutes</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><%= m.genre %></div>
+              </td>
+              <td>
+                <span style="font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-full); <%= m.status === 'now_showing' ? 'background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3);' : (m.status === 'coming_soon' ? 'background: rgba(245, 158, 11, 0.15); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.3);' : 'background: rgba(107, 114, 128, 0.2); color: #D1D5DB;') %>">
+                  <%= m.status.replace('_', ' ').toUpperCase() %>
+                </span>
+              </td>
+              <td>
+                <span style="color: var(--accent-gold); font-weight: 700; font-size: 0.9rem;">
+                  ★ <%= m.rating ?? 'N/A' %>
+                </span>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: <%= m.active_shows > 0 ? 'var(--text-white)' : 'var(--text-muted)' %>;">
+                  <%= m.active_shows %> slots
+                </span>
+              </td>
+              <td style="color: var(--accent-gold); font-weight: 700;">
+                <%= m.total_sold || 0 %>
+              </td>
+              <td>
+                <div style="display: flex; gap: 8px;">
+                  <a href="/admin/movies/edit/<%= m.id %>" class="btn btn-sm btn-outline" title="Edit Metadata & Poster" style="padding: 6px 10px;">
+                    <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i> Edit
+                  </a>
+                  <% if (m.status !== 'archived' || !m.has_history) { %><form action="/admin/movies/delete/<%= m.id %>" method="POST" data-confirm="<%= m.has_history ? 'Archive this movie and cancel its upcoming screenings?' : 'Delete this movie and its showtimes?' %>" style="display: inline;">
+                    <button type="submit" class="btn btn-sm btn-danger"><%= m.has_history ? 'Archive' : 'Delete' %></button>
+                  </form><% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 60px; text-align: center; color: var(--text-secondary);">
+      <i data-lucide="film" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
+      <h3>No Movies in Database</h3>
+      <p style="margin-top: 6px;">Add a movie manually or import one from TMDB.</p>
+      <a href="/admin/movies/add" class="btn btn-primary" style="margin-top: 20px;">
+        <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Add Movie
+      </a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

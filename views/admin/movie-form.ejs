@@ -1,0 +1,153 @@
+<%- include('../partials/header') %>
+
+<div class="container page-shell">
+  <%- include('../partials/admin-nav') %>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 2.8rem; margin-bottom: 6px;"><%= isEdit ? 'Edit Movie Details' : 'Add New Movie' %></h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        <%= isEdit ? 'Modify movie metadata, poster graphics, trailer URL, or showing status.' : 'Search TMDB database to auto-populate metadata & trailers, or fill manually.' %>
+      </p>
+    </div>
+
+    <a href="/admin/movies" class="btn btn-outline">
+      <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i> Back to Movies
+    </a>
+  </div>
+
+  <% if (error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+
+  <% if (tmdbConfigured) { %>
+  <div class="tmdb-search-box">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+      <h3 style="font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="sparkles" style="color: var(--accent-gold); width: 18px; height: 18px;"></i>
+        TMDB Auto-Fill Search
+      </h3>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">
+        Fetches title, overview, poster, backdrop, cast & YouTube trailer instantly
+      </span>
+    </div>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="text" id="tmdbSearchInput" class="form-control" placeholder="Search by title (e.g. Oppenheimer, Gladiator II, Avatar, Spider-Man)..." aria-label="Search TMDB movies" style="flex: 1; min-width: min(100%, 220px);">
+      <button type="button" id="tmdbSearchBtn" class="btn btn-gold">
+        <i data-lucide="search" style="width: 16px; height: 16px;"></i> Search TMDB
+      </button>
+    </div>
+
+    <div id="tmdbSearchStatus" role="status" style="margin-top: 10px; font-size: 0.85rem;"></div>
+    <div id="tmdbSearchResults" class="tmdb-results-grid"></div>
+  </div>
+
+  <% } %>
+  <div class="admin-panel" id="movieForm">
+    <form action="<%= isEdit ? '/admin/movies/edit/' + movie.id : '/admin/movies/add' %>" method="POST" enctype="multipart/form-data">
+
+      <input type="hidden" name="tmdb_id" id="inputTmdbId" value="<%= movie ? movie.tmdb_id || '' : '' %>">
+      <input type="hidden" name="cast_json" id="inputCastJson" value="<%= movie ? movie.cast_json || '[]' : '[]' %>">
+
+      <div class="movie-form-grid">
+        <!-- Left Column: Inputs -->
+        <div>
+          <div class="form-group">
+            <label for="inputTitle" class="form-label">Movie Title *</label>
+            <input type="text" id="inputTitle" maxlength="160" name="title" class="form-control" value="<%= movie ? movie.title : '' %>" placeholder="e.g. Inception" required>
+          </div>
+
+          <div class="movie-form-fields">
+            <div class="form-group">
+              <label for="inputGenre" class="form-label">Genre(s)</label>
+              <input type="text" id="inputGenre" name="genre" class="form-control" value="<%= movie ? movie.genre : '' %>" placeholder="e.g. Action, Sci-Fi, Drama">
+            </div>
+
+            <div class="form-group">
+              <label for="inputDuration" class="form-label">Duration (Minutes)</label>
+              <input type="number" id="inputDuration" name="duration" class="form-control" value="<%= movie ? movie.duration : 120 %>" min="1" max="600" required>
+            </div>
+          </div>
+
+          <div class="movie-form-fields">
+            <div class="form-group">
+              <label for="inputRating" class="form-label">Rating (0 - 10)</label>
+              <input type="number" step="0.1" id="inputRating" name="rating" class="form-control" value="<%= movie ? movie.rating : 8.0 %>" min="0" max="10" required>
+            </div>
+
+            <div class="form-group">
+              <label for="inputReleaseDate" class="form-label">Release Date</label>
+              <input type="date" id="inputReleaseDate" name="release_date" class="form-control" value="<%= movie ? movie.release_date || '' : '' %>">
+            </div>
+
+            <div class="form-group">
+              <label for="inputStatus" class="form-label">Exhibition Status</label>
+              <select id="inputStatus" name="status" class="form-control">
+                <option value="now_showing" <%= movie && movie.status === 'now_showing' ? 'selected' : '' %>>Now Showing</option>
+                <option value="coming_soon" <%= movie && movie.status === 'coming_soon' ? 'selected' : '' %>>Coming Soon</option>
+                <option value="archived" <%= movie && movie.status === 'archived' ? 'selected' : '' %>>Archived</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputTrailerUrl" class="form-label">
+              <i data-lucide="youtube" style="width: 14px; height: 14px; color: var(--accent-red); display: inline; vertical-align: middle;"></i>
+              YouTube Trailer URL / Embed Link
+            </label>
+            <input type="text" id="inputTrailerUrl" name="trailer_url" class="form-control" value="<%= movie ? movie.trailer_url || '' : '' %>" placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/embed/...">
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;">
+              Auto-filled by TMDB or paste standard YouTube watch/embed links.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="inputDescription" class="form-label">Synopsis / Description</label>
+            <textarea id="inputDescription" name="description" class="form-control" rows="4" placeholder="Enter movie storyline..."><%= movie ? movie.description : '' %></textarea>
+          </div>
+        </div>
+
+        <!-- Right Column: Media, Posters, File Upload -->
+        <div>
+          <div class="form-group">
+            <label class="form-label">Poster Image Preview</label>
+            <div style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); aspect-ratio: 2/3; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative;">
+              <img id="posterPreviewImg" <% if (movie?.poster_url) { %>src="<%= posterImage(movie.poster_url) %>"<% } %> alt="Poster Preview" style="<%= movie && movie.poster_url ? 'display:block;' : 'display:none;' %> width: 100%; height: 100%; object-fit: cover;">
+              <span id="noPosterNotice" style="<%= movie && movie.poster_url ? 'display:none;' : 'display:block;' %> font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 20px;">
+                Poster preview will appear here
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputPosterUrl" class="form-label">Poster Image URL</label>
+            <input type="text" id="inputPosterUrl" name="poster_url" class="form-control" value="<%= movie ? movie.poster_url || '' : '' %>" placeholder="https://image.tmdb.org/...">
+          </div>
+
+          <div class="form-group">
+            <label for="poster_file" class="form-label">Or Upload Local Image File</label>
+            <input type="file" id="poster_file" name="poster_file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
+          </div>
+
+          <div class="form-group">
+            <label for="inputBackdropUrl" class="form-label">Backdrop Banner URL (Landscape)</label>
+            <input type="text" id="inputBackdropUrl" name="backdrop_url" class="form-control" value="<%= movie ? movie.backdrop_url || '' : '' %>" placeholder="https://image.tmdb.org/...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color); justify-content: flex-end;">
+        <a href="/admin/movies" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">
+          <i data-lucide="check" style="width: 18px; height: 18px;"></i>
+          <%= isEdit ? 'Save Changes' : 'Publish Movie' %>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script src="/js/admin.js" defer></script>
+
+<%- include('../partials/footer') %>

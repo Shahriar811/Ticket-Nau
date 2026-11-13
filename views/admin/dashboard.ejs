@@ -1,0 +1,200 @@
+<%- include('../partials/header') %>
+
+<div class="container" style="padding: 40px 24px 80px;">
+  <%- include('../partials/admin-nav') %>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 3rem; margin-bottom: 6px;">Executive Dashboard</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">Real-time cinema performance, revenue metrics, and booking records</p>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <a href="/admin/movies/add" class="btn btn-primary btn-sm">
+        <i data-lucide="plus" style="width: 14px; height: 14px;"></i> Add Movie (TMDB)
+      </a>
+      <a href="/admin/shows" class="btn btn-gold btn-sm">
+        <i data-lucide="clock" style="width: 14px; height: 14px;"></i> Schedule Showtime
+      </a>
+    </div>
+  </div>
+
+  <!-- Key Metrics Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <i data-lucide="ticket"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= stats.totalSold %></div>
+        <div class="stat-label">Total Tickets Sold</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-gold">
+        <i data-lucide="banknote"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= formatCurrency(stats.totalRevenue) %></div>
+        <div class="stat-label">Demo booking value</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-blue">
+        <i data-lucide="users"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= stats.totalUsers %></div>
+        <div class="stat-label">Registered Patrons</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrap stat-icon-green">
+        <i data-lucide="film"></i>
+      </div>
+      <div>
+        <div class="stat-val"><%= stats.activeMovies %></div>
+        <div class="stat-label">Movies Now Showing</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two Column Layout: Movie Sales Performance & Recent Bookings -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 36px;">
+
+    <!-- Top Movies by Sales -->
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px;">
+      <h3 style="font-size: 1.4rem; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between;">
+        <span>Movie Sales Performance</span>
+        <a href="/admin/movies" style="font-size: 0.8rem; color: var(--accent-red);">Manage All</a>
+      </h3>
+
+      <% if (movieStats && movieStats.length > 0) { %>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <% movieStats.forEach(m => { %>
+            <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-tertiary); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="<%= posterImage(m.poster_url) %>" alt="<%= m.title %>" data-poster style="width: 36px; height: 50px; object-fit: cover; border-radius: 4px;">
+                <div>
+                  <strong style="color: #fff; font-size: 0.9rem; display: block;"><%= m.title %></strong>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);"><%= m.status %></span>
+                </div>
+              </div>
+
+              <div style="text-align: right;">
+                <span style="font-family: var(--font-heading); font-weight: 700; color: var(--accent-gold); font-size: 0.95rem; display: block;">
+                  <%= formatCurrency(m.revenue) %>
+                </span>
+                <span style="font-size: 0.75rem; color: var(--text-secondary);">
+                  <%= m.tickets_sold %> ticket(s) sold
+                </span>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">No movie sales recorded yet.</p>
+      <% } %>
+    </div>
+
+    <!-- Quick Operations & Hall Status -->
+    <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px;">
+      <h3 style="font-size: 1.4rem; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between;">
+        <span>Auditorium Capacities</span>
+        <a href="/admin/shows" style="font-size: 0.8rem; color: var(--accent-gold);">View Schedule</a>
+      </h3>
+
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: var(--bg-tertiary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="color: #fff; font-size: 0.95rem;">Hall 1 — Dolby Atmos</strong>
+            <span style="color: var(--accent-blue); font-size: 0.8rem; font-weight: 700;">Spatial Audio</span>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">100 Seats (10x10 Matrix) • Active for 2D & 3D</div>
+        </div>
+
+        <div style="background: var(--bg-tertiary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="color: #fff; font-size: 0.95rem;">Hall 2 — IMAX Laser</strong>
+            <span style="color: var(--accent-red); font-size: 0.8rem; font-weight: 700;">IMAX Laser</span>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">100 Seats (10x10 Matrix) • High Frame Rate</div>
+        </div>
+
+        <div style="background: var(--bg-tertiary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="color: #fff; font-size: 0.95rem;">Hall 3 — Gold VIP Lounge</strong>
+            <span style="color: var(--accent-gold); font-size: 0.8rem; font-weight: 700;">VIP Recliners</span>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">100 Luxury Recliners • Dining Service</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings Table -->
+  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px;">
+    <h3 style="font-size: 1.6rem;">Recent Ticket Purchases</h3>
+    <a href="/admin/bookings" class="section-link">
+      View All Bookings <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+    </a>
+  </div>
+
+  <% if (recentBookings && recentBookings.length > 0) { %>
+    <div class="table-wrap">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Ticket Code</th>
+            <th>Customer</th>
+            <th>Movie</th>
+            <th>Hall</th>
+            <th>Showtime</th>
+            <th>Seat</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentBookings.forEach(b => { %>
+            <tr>
+              <td>
+                <span style="font-family: monospace; color: var(--accent-gold); font-weight: 700;"><%= b.ticket_code %></span>
+              </td>
+              <td>
+                <strong style="color: #fff; display: block;"><%= b.user_name %></strong>
+                <span style="color: var(--text-muted); font-size: 0.75rem;"><%= b.user_email %></span>
+              </td>
+              <td><%= b.movie_title %></td>
+              <td><%= b.hall_name %></td>
+              <td>
+                <div><%= formatDate(b.show_date) %></div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);"><%= formatTime(b.show_time) %></div>
+              </td>
+              <td>
+                <span style="background: rgba(229, 9, 20, 0.2); border: 1px solid rgba(229, 9, 20, 0.4); color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.8rem;">
+                  <%= b.seat_row %><%= b.seat_col %>
+                </span>
+              </td>
+              <td style="color: var(--accent-gold); font-weight: 700;">
+                <%= formatCurrency(b.price) %>
+              </td>
+              <td>
+                <a href="/bookings/ticket/<%= b.ticket_code %>" class="btn btn-sm btn-outline" target="_blank" style="padding: 4px 8px; font-size: 0.75rem;">
+                  <i data-lucide="external-link" style="width: 12px; height: 12px;"></i> View Ticket
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p style="color: var(--text-muted);">No recent bookings found.</p>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

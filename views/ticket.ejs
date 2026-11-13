@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+<% const confirmed = ticket.status === 'confirmed'; %>
+<div class="container page-shell ticket-page">
+  <header class="page-heading ticket-heading">
+    <span class="confirmation-icon <%= confirmed ? '' : 'cancelled' %>"><i data-lucide="<%= confirmed ? 'check' : 'x' %>" aria-hidden="true"></i></span>
+    <h1><%= confirmed ? 'Booking confirmed' : 'Ticket cancelled' %></h1>
+    <p><%= confirmed ? 'Your digital ticket is ready.' : 'This ticket has been marked cancelled.' %></p>
+    <div class="ticket-controls no-print">
+      <% if (confirmed) { %>
+        <button class="btn btn-outline" id="cutTicketBtn" type="button"><i data-lucide="scissors" aria-hidden="true"></i> <span>Cut ticket</span></button>
+        <button class="btn btn-outline" type="button" onclick="window.print()"><i data-lucide="printer" aria-hidden="true"></i> Print</button>
+      <% } %>
+      <a href="/user/dashboard" class="btn btn-primary">My bookings</a>
+    </div>
+  </header>
+  <% if (siblingTickets.length > 1) { %>
+    <nav class="ticket-order filter-tabs no-print" aria-label="Tickets in this booking">
+      <% siblingTickets.forEach(seat => { %>
+        <a href="/bookings/ticket/<%= seat.ticket_code %>" <%= seat.ticket_code === ticket.ticket_code ? 'aria-current=page' : '' %>>Seat <%= seat.seat_row + seat.seat_col %></a>
+      <% }) %>
+    </nav>
+  <% } %>
+  <div class="ticket-wrapper">
+    <article class="cinema-ticket" id="cinemaTicketCard">
+      <div class="ticket-left">
+        <div class="ticket-brand"><span>TICKET<span class="brand-accent">NAU</span></span><span class="format-pill"><%= ticket.format %></span></div>
+        <h2 class="ticket-movie-title"><%= ticket.movie_title %></h2>
+        <dl class="ticket-details-grid">
+          <div><dt>Auditorium</dt><dd><%= ticket.hall_name %></dd></div>
+          <div><dt>Seat</dt><dd class="ticket-seat"><%= ticket.seat_row + ticket.seat_col %></dd></div>
+          <div><dt>Date</dt><dd><%= formatDate(ticket.show_date) %></dd></div>
+          <div><dt>Time</dt><dd><%= formatTime(ticket.show_time) %></dd></div>
+          <div><dt>Guest</dt><dd><%= ticket.user_name %></dd></div>
+          <div><dt>Ticket price</dt><dd><%= formatCurrency(ticket.price) %></dd></div>
+        </dl>
+      </div>
+      <div class="ticket-right">
+        <span class="ticket-status"><%= confirmed ? 'Demo ticket' : 'Cancelled' %></span>
+        <% if (qrImage) { %><div class="ticket-qr-box"><img src="<%= qrImage %>" width="132" height="132" alt="QR code for this ticket"></div><% } %>
+        <span class="ticket-code-str"><%= ticket.ticket_code %></span>
+      </div>
+    </article>
+  </div>
+</div>
+<script>
+  document.getElementById('cutTicketBtn')?.addEventListener('click', event => {
+    document.getElementById('cinemaTicketCard').classList.add('is-cut');
+    event.currentTarget.querySelector('span').textContent = 'Ticket cut';
+    event.currentTarget.disabled = true;
+  });
+</script>
+<%- include('partials/footer') %>

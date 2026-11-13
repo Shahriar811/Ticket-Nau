@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+<div class="container page-shell">
+  <header class="page-heading">
+    <h1>Movie lineup</h1>
+  </header>
+  <div class="lineup-tools">
+    <nav class="filter-tabs" aria-label="Movie status">
+      <% [['all', 'All films'], ['now_showing', 'Now showing'], ['coming_soon', 'Coming soon']].forEach(([value, label]) => {
+        const query = new URLSearchParams({ status: value });
+        if (searchQuery) query.set('search', searchQuery);
+        if (selectedGenre) query.set('genre', selectedGenre);
+      %>
+        <a href="/movies?<%= query %>" <%= currentStatus === value ? 'aria-current=page' : '' %>><%= label %></a>
+      <% }) %>
+    </nav>
+    <form class="movie-search" action="/movies" method="get" role="search">
+      <input type="hidden" name="status" value="<%= currentStatus %>">
+      <% if (selectedGenre) { %><input type="hidden" name="genre" value="<%= selectedGenre %>"><% } %>
+      <label class="sr-only" for="movieSearch">Search movies</label>
+      <input class="form-control" type="search" id="movieSearch" name="search" value="<%= searchQuery %>" placeholder="Search movies">
+      <button class="btn btn-outline" aria-label="Search"><i data-lucide="search" aria-hidden="true"></i></button>
+    </form>
+  </div>
+  <% if (movies.length) { %>
+    <div class="film-grid">
+      <% movies.forEach(movie => { %><%- include('partials/movie-card', { movie, showCount: movie.showtime_count }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-panel">
+      <h2>No movies found</h2>
+      <p>Try a different search or browse the full lineup.</p>
+      <a href="/movies" class="btn btn-outline">View all movies</a>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

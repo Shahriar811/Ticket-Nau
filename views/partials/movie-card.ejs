@@ -1,0 +1,14 @@
+<article class="film-card">
+  <a class="film-poster" href="/movies/<%= movie.id %>" aria-label="<%= movie.title %>">
+    <img src="<%= posterImage(movie.poster_url) %>" alt="" loading="lazy" data-poster>
+    <% if (movie.rating) { %><span class="film-score"><i data-lucide="star" aria-hidden="true"></i> <%= movie.rating %></span><% } %>
+  </a>
+  <div class="film-info">
+    <h3><a href="/movies/<%= movie.id %>"><%= movie.title %></a></h3>
+    <p><%= movie.genre ? movie.genre.split(',')[0] + ' · ' : '' %><%= movie.duration %> min</p>
+    <a class="film-action" href="/movies/<%= movie.id %><%= showCount ? '#showtimes' : '' %>">
+      <%= showCount ? 'Showtimes' : 'Movie details' %>
+      <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</article>

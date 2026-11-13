@@ -1,0 +1,27 @@
+{
+  "name": "ticket-nau",
+  "version": "1.0.0",
+  "description": "Full-stack cinema booking demo with live seat availability, QR tickets, and movie and showtime management.",
+  "main": "server.js",
+  "engines": { "node": "24.x" },
+  "homepage": "https://github.com/Shahriar811/Ticket-Nau",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shahriar811/Ticket-Nau.git"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4"
+  }
+}

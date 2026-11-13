@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="form-card">
+    <h1 class="form-title">Join Ticket Nau</h1>
+    <p class="form-subtitle">Create an account to reserve seats, track bookings, and print digital tickets.</p>
+
+    <% if (error) { %>
+      <div class="alert alert-error">
+        <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <form action="/auth/register" method="POST">
+      <input type="hidden" name="redirect" value="<%= redirect %>">
+      <div class="form-group">
+        <label for="name" class="form-label">Full Name</label>
+        <input type="text" id="name" name="name" autocomplete="name" maxlength="100" class="form-control" placeholder="e.g. Shakil Ahmed" value="<%= formData ? formData.name || '' : '' %>" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" class="form-control" placeholder="name@example.com" value="<%= formData ? formData.email || '' : '' %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" minlength="6" class="form-control" placeholder="At least 6 characters" required>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword" class="form-label">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="6" class="form-control" placeholder="Re-enter password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
+        <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i> Create Account
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-secondary);">
+      Already have an account? <a href="/auth/login<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>" style="color: var(--accent-red); font-weight: 600;">Log In</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

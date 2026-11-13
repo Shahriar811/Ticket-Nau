@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+<div class="container page-shell">
+  <%- include('../partials/admin-nav') %>
+  <header class="page-heading"><h1>Showtimes</h1><p>Schedule screenings, set ticket prices, and review seat occupancy.</p></header>
+  <% if (error) { %><p class="alert alert-error" role="alert"><%= error %></p><% } %>
+  <% if (success) { %><p class="alert alert-success" role="status"><%= success %></p><% } %>
+  <section class="admin-panel">
+    <h2><%= editShow ? 'Edit showtime' : 'Schedule a showtime' %></h2>
+    <% const locked = editShow?.has_history; %>
+    <% if (locked) { %><p class="form-subtitle">Existing tickets follow the new date and time and keep their original price. The movie, auditorium, and format are fixed for this screening.</p><% } %>
+    <form method="post" action="<%= editShow ? '/admin/shows/edit/' + editShow.id : '/admin/shows/add' %>">
+      <fieldset class="show-form-grid">
+        <div class="form-group">
+          <label class="form-label" for="showMovie">Movie</label>
+          <select class="form-control" name="movie_id" id="showMovie" required <%= locked ? 'disabled' : '' %>>
+            <option value="" disabled <%= !form.movie_id ? 'selected' : '' %>>Choose a movie</option>
+            <% movies.forEach(movie => { %><option value="<%= movie.id %>" <%= String(form.movie_id) === String(movie.id) ? 'selected' : '' %>><%= movie.title %> (<%= movie.duration %> min)</option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="showHall">Auditorium</label>
+          <select class="form-control" name="hall_id" id="showHall" required <%= locked ? 'disabled' : '' %>>
+            <option value="" disabled <%= !form.hall_id ? 'selected' : '' %>>Choose an auditorium</option>
+            <% halls.forEach(hall => { %><option value="<%= hall.id %>" <%= String(form.hall_id) === String(hall.id) ? 'selected' : '' %>><%= hall.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" for="showDate">Date</label><input class="form-control" type="date" name="show_date" id="showDate" min="<%= today %>" value="<%= form.show_date %>" required></div>
+        <div class="form-group"><label class="form-label" for="showTime">Local time</label><input class="form-control" type="time" name="show_time" id="showTime" value="<%= form.show_time %>" required></div>
+        <div class="form-group">
+          <label class="form-label" for="showFormat">Format</label>
+          <select class="form-control" id="showFormat" name="format" required <%= locked ? 'disabled' : '' %>>
+            <% ['2D','3D','IMAX','4DX'].forEach(format => { %><option <%= form.format === format ? 'selected' : '' %>><%= format %></option><% }) %>
+          </select>
+        </div>
+      </fieldset>
+      <div class="show-form-footer">
+        <div class="form-group"><label class="form-label" for="showPrice">Price per seat (BDT)</label><input class="form-control" type="number" name="price" id="showPrice" min="0" max="99999.99" step="0.01" value="<%= form.price %>" required></div>
+        <div class="admin-actions">
+          <% if (editShow) { %><a class="btn btn-outline" href="/admin/shows">Discard changes</a><% } %>
+          <button class="btn btn-primary" <%= !movies.length ? 'disabled' : '' %>><i data-lucide="<%= editShow ? 'check' : 'calendar-plus' %>" aria-hidden="true"></i> <%= editShow ? 'Save changes' : 'Schedule showtime' %></button>
+        </div>
+      </div>
+    </form>
+  </section>
+  <div class="section-header"><h2 class="section-title">Scheduled screenings</h2></div>
+  <% if (showtimes.length) { %>
+    <div class="table-wrap">
+      <table class="custom-table">
+        <thead><tr><th>Movie</th><th>Auditorium</th><th>Screening</th><th>Price</th><th>Seats booked</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% showtimes.forEach(show => {
+            const upcoming = isUpcoming(show.show_date, show.show_time);
+            const canEdit = show.status === 'active' && upcoming && show.movie_status !== 'archived';
+          %>
+            <tr>
+              <td><strong><%= show.movie_title %></strong><br><small class="text-muted"><%= show.format %> · <%= show.duration %> min</small></td>
+              <td><%= show.hall_name %></td>
+              <td><%= formatDate(show.show_date) %><br><small class="text-muted"><%= formatTime(show.show_time) %> · <%= show.status === 'cancelled' ? 'Cancelled' : upcoming ? 'Upcoming' : 'Past' %></small></td>
+              <td><%= formatCurrency(show.price) %></td>
+              <td><%= show.booked_seats %> / <%= show.total_seats %></td>
+              <td>
+                <div class="admin-actions">
+                  <a class="btn btn-sm btn-outline" href="/admin/seat-map/<%= show.id %>">Seat map</a>
+                  <% if (canEdit) { %><a class="btn btn-sm btn-outline" href="/admin/shows/edit/<%= show.id %>">Edit</a><% } %>
+                  <% if (show.status === 'active' && (!show.has_history || upcoming)) { %>
+                    <form method="post" action="/admin/shows/delete/<%= show.id %>" data-confirm="<%= show.has_history ? 'Cancel this screening and mark its tickets cancelled?' : 'Delete this screening?' %>">
+                      <button class="btn btn-sm btn-danger"><%= show.has_history ? 'Cancel' : 'Delete' %></button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-panel"><p>No screenings have been scheduled.</p><% if (!movies.length) { %><a href="/admin/movies/add" class="btn btn-outline">Add a movie first</a><% } %></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+<div class="container page-shell">
+  <a href="/movies/<%= showtime.movie_id %>#showtimes" class="back-link"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to showtimes</a>
+  <header class="page-heading seat-page-heading">
+    <h1>Choose your seats</h1>
+    <p><%= showtime.movie_title %> · <%= formatDate(showtime.show_date) %> · <%= formatTime(showtime.show_time) %></p>
+  </header>
+  <div class="seat-booking-layout">
+    <section class="seat-grid-container" aria-label="Choose seats">
+      <div class="cinema-screen-wrap"><div class="cinema-screen">Screen</div><div class="screen-glow"></div></div>
+      <%- include('partials/seat-grid', { showtime, bookedMap, inspector: false }) %>
+      <div class="seat-legend">
+        <span class="legend-item"><span class="legend-swatch"></span> Available</span>
+        <span class="legend-item"><span class="legend-swatch is-selected"></span> Selected</span>
+        <span class="legend-item"><span class="legend-swatch is-booked"></span> Booked</span>
+        <% if (user) { %><span class="legend-item"><span class="legend-swatch is-mine"></span> Your ticket</span><% } %>
+      </div>
+    </section>
+
+    <aside class="booking-summary-card" aria-label="Booking summary">
+      <h2>Booking summary</h2>
+      <div class="summary-movie-header">
+        <img src="<%= posterImage(showtime.poster_url) %>" alt="" class="summary-poster" data-poster>
+        <div><h3 class="summary-title"><%= showtime.movie_title %></h3><p><%= showtime.hall_name %></p><span class="format-pill"><%= showtime.format %></span></div>
+      </div>
+      <div class="summary-row"><span>Price per seat</span><strong id="seatPrice"><%= formatCurrency(showtime.price) %></strong></div>
+      <div class="summary-row"><span>Selected seats</span><small>Up to <%= maxSeats %></small></div>
+      <div class="summary-selected-seats" id="selectedSeatsList"><span class="text-muted">Choose seats on the map</span></div>
+      <div class="summary-total" aria-live="polite"><span>Total</span><strong class="total-price" id="totalPrice">৳0</strong></div>
+      <p class="alert alert-error" id="bookingError" role="alert" hidden></p>
+      <button type="button" class="btn btn-primary btn-lg" id="confirmBookBtn" disabled
+        data-price="<%= showtime.price %>" data-showtime-id="<%= showtime.id %>" data-start="<%= showtime.show_date + 'T' + showtime.show_time %>" data-max-seats="<%= maxSeats %>"
+        data-login="<%= user ? '' : '/auth/login?redirect=' + encodeURIComponent(currentPath) %>">
+        <i data-lucide="ticket" aria-hidden="true"></i><span><%= user ? 'Confirm booking' : 'Sign in to book' %></span>
+      </button>
+      <small class="booking-note">Demo checkout · No payment collected</small>
+      <noscript>Enable JavaScript to select seats and confirm a booking.</noscript>
+    </aside>
+  </div>
+</div>
+<script src="/js/seat-selector.js" defer></script>
+<%- include('partials/footer') %>
