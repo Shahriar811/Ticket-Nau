@@ -17,7 +17,7 @@ function normalizeTrailer(value) {
 }
 
 function isImageUrl(value) {
-  if (!value || /^\/uploads\/poster-[\w-]+\.(?:jpe?g|png|webp|gif)$/i.test(value)) return true;
+  if (!value || /^\/(?:uploads\/poster-[\w-]+|images\/movies\/[\w-]+)\.(?:jpe?g|png|webp|gif)$/i.test(value)) return true;
   try {
     const url = new URL(value);
     return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password;
@@ -34,7 +34,17 @@ const sampleImages = {
   'hkBaDkMWbLaf8B1rsqRqqYiqDrb.jpg': '155-backdrop.jpg',
   '8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg': '27205-backdrop.jpg',
   'xJHokMbljvjADYdit5fK5VQsXEG.jpg': '157336-backdrop.jpg',
-  'xOMo8BRK7PfcJv9JCnx7s5200bm.jpg': '693134-poster.jpg'
+  'xOMo8BRK7PfcJv9JCnx7s5200bm.jpg': '693134-poster.jpg',
+  'cWXtJhrlruF8CeYuaBGE8vdj3Q9.jpg': '1003596-poster.jpg',
+  '6KDDoTq8Vq3HuQHULzuvPiCJbMI.jpg': '1003596-backdrop.jpg',
+  'd43fvHQsIMa4kpyhKXw0haEJIvI.jpg': '1170608-poster.jpg',
+  'Ab0xvjvnZIbqKUItfX08jf1qH17.jpg': '1170608-backdrop.jpg',
+  '5ffVOGY3x3Sn3jovzvycJeizpks.jpg': '1300968-poster.jpg',
+  'aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg': '1300968-backdrop.jpg',
+  '9l1NuFjel2j89hiuiJbsxfblqjy.jpg': '1400940-poster.jpg',
+  'xSDoxv4pHvs4xZjvTb0Iqg1A6ro.jpg': '1400940-backdrop.jpg',
+  '5rhTDKUhPYvpdQIijFIs5VoWsON.jpg': '1368337-poster.jpg',
+  'c7btGYblBnfAaw713WvFM0Kimc7.jpg': '1368337-backdrop.jpg'
 };
 
 function localSample(value) {
