@@ -1,6 +1,13 @@
 <%- include('partials/header') %>
 <% const confirmed = ticket.status === 'confirmed'; %>
 <div class="container page-shell ticket-page">
+  <nav class="booking-stepper stepper-inline no-print" aria-label="Booking progress">
+    <span class="stepper-item is-done"><span class="stepper-num">01</span> <span class="step-label-full">Choose a movie</span><span class="step-label-short" aria-hidden="true">Movie</span></span>
+    <span class="stepper-item is-done"><span class="stepper-num">02</span> <span class="step-label-full">Choose seats</span><span class="step-label-short" aria-hidden="true">Seats</span></span>
+    <span class="stepper-item is-done"><span class="stepper-num">03</span> <span class="step-label-full">Purchase</span><span class="step-label-short" aria-hidden="true">Pay</span></span>
+    <span class="stepper-item is-active" aria-current="step"><span class="stepper-num">04</span> <span class="step-label-full">Complete</span><span class="step-label-short" aria-hidden="true">Done</span></span>
+  </nav>
+
   <header class="page-heading ticket-heading">
     <span class="confirmation-icon <%= confirmed ? '' : 'cancelled' %>"><i data-lucide="<%= confirmed ? 'check' : 'x' %>" aria-hidden="true"></i></span>
     <h1><%= confirmed ? 'Booking confirmed' : 'Ticket cancelled' %></h1>

@@ -3,6 +3,7 @@
     <% for (let index = 0; index < showtime.hall_rows; index++) {
       const row = seatRowLabel(index);
       const middle = Math.ceil(showtime.hall_cols / 2);
+      const splitThree = showtime.hall_cols === 10;
     %>
       <div class="seat-row">
         <span class="row-label" aria-hidden="true"><%= row %></span>
@@ -10,9 +11,10 @@
           <% for (let col = 1; col <= showtime.hall_cols; col++) {
             const seat = row + col;
             const booking = bookedMap[seat];
+            const isAisle = splitThree ? (col === 4 || col === 8) : (col === middle + 1);
             const label = 'Seat ' + seat + (booking ? booking.isMine ? ', your ticket' : ', booked' : ', available');
           %>
-            <button type="button" class="seat-btn <%= booking ? inspector ? 'reserved-seat' : 'occupied' : '' %> <%= booking?.isMine ? 'mine' : '' %><%= col === middle + 1 ? ' after-aisle' : '' %>"
+            <button type="button" class="seat-btn <%= booking ? inspector ? 'reserved-seat' : 'occupied' : '' %> <%= booking?.isMine ? 'mine' : '' %><%= isAisle ? ' after-aisle' : '' %>"
               data-seat="<%= seat %>" data-row="<%= row %>" data-col="<%= col %>" title="<%= label %>" aria-label="<%= label %>" aria-pressed="false"
               <%= inspector ? booking ? '' : 'disabled' : booking ? 'disabled' : '' %>
               <% if (inspector && booking) { %>

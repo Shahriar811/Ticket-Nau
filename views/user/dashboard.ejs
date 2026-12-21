@@ -69,14 +69,14 @@
               </td>
               <td>
                 <span style="font-weight: 600;"><%= b.hall_name %></span>
-                <span style="display: block; font-size: 0.75rem; color: var(--accent-red); font-weight: 700;"><%= b.format %></span>
+                <span style="display: block; font-size: 0.75rem; color: var(--accent-copper-bright); font-weight: 700;"><%= b.format %></span>
               </td>
               <td>
                 <div style="font-size: 0.9rem;"><%= formatDate(b.show_date) %></div>
                 <div style="font-size: 0.8rem; color: var(--text-muted);"><%= formatTime(b.show_time) %></div>
               </td>
               <td>
-                <span style="background: rgba(229, 9, 20, 0.2); border: 1px solid rgba(229, 9, 20, 0.4); color: #fff; padding: 4px 10px; border-radius: var(--radius-full); font-weight: 700; font-size: 0.85rem;">
+                <span class="seat-badge">
                   <%= b.seat_row %><%= b.seat_col %>
                 </span>
               </td>

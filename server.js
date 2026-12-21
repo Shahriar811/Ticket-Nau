@@ -57,15 +57,28 @@ app.get('/', (req, res) => {
     'SELECT m.*, (SELECT COUNT(*) FROM showtimes s WHERE s.movie_id = m.id AND ' + upcomingShowSql + ') AS active_shows ' +
     "FROM movies m WHERE m.status = 'now_showing' ORDER BY m.rating DESC, m.title"
   ).all(now.date, now.time);
-  const featuredMovie = nowShowing.find(movie => movie.backdrop_url && movie.active_shows)
-    || nowShowing.find(movie => movie.backdrop_url)
-    || nowShowing[0];
-
   const comingSoon = db.prepare("SELECT * FROM movies WHERE status = 'coming_soon' ORDER BY release_date ASC").all();
+
+  const widescreen = movie => {
+    const url = backdropImage(movie.backdrop_url);
+    return url && url !== posterImage(movie.poster_url);
+  };
+  const nowSlides = [...nowShowing]
+    .filter(widescreen)
+    .sort((a, b) => (b.release_date || '').localeCompare(a.release_date || '') || (b.rating || 0) - (a.rating || 0));
+  const comingSlides = comingSoon.filter(widescreen).map(movie => ({ ...movie, active_shows: 0 }));
+  // Feature the latest 2026 releases first, weaving in upcoming premieres like King before classics
+  const featuredMovies = [
+    ...nowSlides.filter(movie => (movie.release_date || '') >= '2026-01-01'),
+    ...comingSlides,
+    ...nowSlides.filter(movie => (movie.release_date || '') < '2026-01-01')
+  ];
+  const featuredMovie = featuredMovies[0] || nowShowing[0];
 
   res.render('index', {
     title: 'Ticket Nau | Cinema tickets',
     featuredMovie,
+    featuredMovies,
     nowShowing,
     comingSoon
   });

@@ -1,40 +1,93 @@
 <%- include('partials/header') %>
-<% if (featuredMovie) { %>
-  <section class="cinema-hero">
-    <% if (backdropImage(featuredMovie.backdrop_url) || featuredMovie.poster_url) { %>
-      <img class="cinema-hero-art" src="<%= backdropImage(featuredMovie.backdrop_url) || posterImage(featuredMovie.poster_url) %>" alt="" fetchpriority="high">
-    <% } %>
-    <div class="container cinema-hero-inner">
-      <div class="feature-copy">
-        <p class="feature-label"><span></span> FEATURED FILM</p>
-        <h1><%= featuredMovie.title %></h1>
-        <div class="feature-meta">
-          <% if (featuredMovie.rating) { %><span class="film-score"><i data-lucide="star" aria-hidden="true"></i> <%= featuredMovie.rating %></span><% } %>
-          <span><%= featuredMovie.duration %> min</span>
-          <% if (featuredMovie.genre) { %><span><%= featuredMovie.genre.split(',').slice(0, 2).join(' / ').replace(/ +/g, ' ') %></span><% } %>
-        </div>
-        <% if (featuredMovie.description) { %><p class="feature-description"><%= featuredMovie.description %></p><% } %>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="/movies/<%= featuredMovie.id %>#showtimes"><i data-lucide="ticket" aria-hidden="true"></i> View showtimes</a>
-          <% if (safeTrailer(featuredMovie.trailer_url)) { %>
-            <button class="btn btn-outline btn-lg" type="button" data-trailer-url="<%= safeTrailer(featuredMovie.trailer_url) %>"><i data-lucide="play" aria-hidden="true"></i> Trailer</button>
-          <% } %>
+<% const slides = (typeof featuredMovies !== 'undefined' && featuredMovies.length) ? featuredMovies : (featuredMovie ? [featuredMovie] : []); %>
+<% if (slides.length) { %>
+  <section class="hero-carousel" data-hero-carousel data-autoplay-ms="5500" aria-roledescription="carousel" aria-label="Featured movies" tabindex="0">
+    <div class="hero-viewport" data-hero-viewport>
+      <div class="hero-track" data-hero-track>
+        <% slides.forEach((movie, idx) => {
+          const art = backdropImage(movie.backdrop_url) || posterImage(movie.poster_url);
+          const isComingSoon = movie.status === 'coming_soon';
+          const hasShows = Boolean(movie.active_shows);
+          const trailerUrl = safeTrailer(movie.trailer_url);
+          const eager = idx === 0 || idx === 1 || idx === slides.length - 1;
+        %>
+          <article class="cinema-hero hero-slide<%= idx === 0 ? ' is-active' : '' %>" data-hero-slide="<%= idx %>" aria-roledescription="slide" aria-label="<%= idx + 1 %> of <%= slides.length %>: <%= movie.title %>" <%= idx === 0 ? '' : 'aria-hidden="true"' %>>
+            <% if (art) { %>
+              <img class="cinema-hero-art" src="<%= art %>" alt="" draggable="false" <%= idx === 0 ? 'fetchpriority="high"' : '' %> loading="<%= eager ? 'eager' : 'lazy' %>" decoding="async">
+            <% } %>
+            <div class="container cinema-hero-inner">
+              <div class="feature-copy">
+                <p class="feature-label">
+                  <span></span>
+                  <%= isComingSoon ? 'Coming Soon' + (movie.release_date ? ' · ' + formatDate(movie.release_date).replace(/^[A-Za-z]+,\s*/, '') : '') : (hasShows ? 'Now Showing' : 'In Theaters') %>
+                </p>
+                <% if (idx === 0) { %>
+                  <h1><%= movie.title %></h1>
+                <% } else { %>
+                  <h2 class="hero-slide-title"><%= movie.title %></h2>
+                <% } %>
+                <div class="feature-meta">
+                  <% if (movie.rating) { %><span class="film-score"><i data-lucide="star" aria-hidden="true"></i> <%= movie.rating %></span><% } %>
+                  <span><%= movie.duration %> min</span>
+                  <% if (movie.genre) { %><span><%= movie.genre.split(',').slice(0, 2).join(' / ').replace(/ +/g, ' ') %></span><% } %>
+                </div>
+                <% if (movie.description) { %><p class="feature-description"><%= movie.description %></p><% } %>
+                <div class="hero-actions">
+                  <a class="btn btn-primary btn-lg" href="/movies/<%= movie.id %><%= hasShows ? '#showtimes' : '' %>">
+                    <i data-lucide="<%= hasShows ? 'ticket' : 'info' %>" aria-hidden="true"></i>
+                    <%= hasShows ? 'View showtimes' : 'Movie details' %>
+                  </a>
+                  <% if (trailerUrl) { %>
+                    <button class="btn btn-outline btn-lg" type="button" data-trailer-url="<%= trailerUrl %>">
+                      <i data-lucide="play" aria-hidden="true"></i> Watch trailer
+                    </button>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+
+    <% if (slides.length > 1) { %>
+      <button class="hero-arrow hero-arrow-prev" type="button" data-hero-prev aria-label="Previous movie">
+        <i data-lucide="chevron-left" aria-hidden="true"></i>
+      </button>
+      <button class="hero-arrow hero-arrow-next" type="button" data-hero-next aria-label="Next movie">
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+
+      <div class="container hero-controls-bar">
+        <a class="hero-lineup" href="#lineup"><i data-lucide="arrow-down" aria-hidden="true"></i> Explore lineup</a>
+        <div class="hero-dots" role="tablist" aria-label="Choose featured movie">
+          <% slides.forEach((movie, idx) => { %>
+            <button type="button" class="hero-dot<%= idx === 0 ? ' is-active' : '' %>" role="tab" aria-selected="<%= idx === 0 ? 'true' : 'false' %>" aria-label="Show <%= movie.title %>" data-hero-dot="<%= idx %>">
+              <span class="hero-dot-fill"></span>
+            </button>
+          <% }) %>
         </div>
       </div>
-      <a class="hero-lineup" href="#lineup"><i data-lucide="arrow-down" aria-hidden="true"></i> Explore the lineup</a>
-    </div>
+    <% } else { %>
+      <div class="container hero-controls-bar">
+        <a class="hero-lineup" href="#lineup"><i data-lucide="arrow-down" aria-hidden="true"></i> Explore lineup</a>
+      </div>
+    <% } %>
   </section>
 <% } %>
 
 <section class="lineup-section" id="lineup">
   <div class="container">
-    <div class="section-header">
-      <h2 class="section-title">Now showing</h2>
+    <div class="section-header reveal">
+      <div>
+        <span class="section-kicker">In theaters</span>
+        <h2 class="section-title">Now showing</h2>
+      </div>
       <a class="section-link" href="/movies?status=now_showing">All movies <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
     </div>
     <% if (nowShowing.length) { %>
       <div class="film-grid">
-        <% nowShowing.forEach(movie => { %><%- include('partials/movie-card', { movie, showCount: movie.active_shows }) %><% }) %>
+        <% nowShowing.forEach((movie, cardIndex) => { %><%- include('partials/movie-card', { movie, showCount: movie.active_shows, cardIndex }) %><% }) %>
       </div>
     <% } else { %>
       <div class="empty-panel">There are no movies showing right now.</div>
@@ -45,12 +98,15 @@
 <% if (comingSoon.length) { %>
   <section class="lineup-section upcoming-lineup">
     <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Coming soon</h2>
-        <a class="section-link" href="/movies?status=coming_soon">All upcoming movies <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      <div class="section-header reveal">
+        <div>
+          <span class="section-kicker">Premieres ahead</span>
+          <h2 class="section-title">Coming soon</h2>
+        </div>
+        <a class="section-link" href="/movies?status=coming_soon">All upcoming <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
       </div>
       <div class="film-grid">
-        <% comingSoon.forEach(movie => { %><%- include('partials/movie-card', { movie, showCount: 0 }) %><% }) %>
+        <% comingSoon.forEach((movie, cardIndex) => { %><%- include('partials/movie-card', { movie, showCount: 0, cardIndex }) %><% }) %>
       </div>
     </div>
   </section>

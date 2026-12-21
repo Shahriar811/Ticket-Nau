@@ -1,48 +1,76 @@
-<%- include('partials/header') %>
-
-<div class="container">
-  <div class="form-card">
-    <h1 class="form-title">Join Ticket Nau</h1>
-    <p class="form-subtitle">Create an account to reserve seats, track bookings, and print digital tickets.</p>
-
-    <% if (error) { %>
-      <div class="alert alert-error">
-        <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
-        <span><%= error %></span>
+<%- include('partials/header', { layout: 'auth' }) %>
+<% const posters = (typeof collagePosters !== 'undefined' && collagePosters.length === 4) ? collagePosters : ['/images/movies/1368337-poster.jpg', '/images/movies/1170608-poster.jpg', '/images/movies/1003596-poster.jpg', '/images/movies/1300968-poster.jpg']; %>
+<section class="auth-split">
+  <div class="auth-collage" aria-hidden="true">
+    <% posters.forEach(src => { %>
+      <div class="auth-collage-tile">
+        <img src="<%= posterImage(src) %>" alt="" loading="eager" data-poster>
       </div>
-    <% } %>
+    <% }) %>
+  </div>
 
-    <form action="/auth/register" method="POST">
-      <input type="hidden" name="redirect" value="<%= redirect %>">
-      <div class="form-group">
-        <label for="name" class="form-label">Full Name</label>
-        <input type="text" id="name" name="name" autocomplete="name" maxlength="100" class="form-control" placeholder="e.g. Shakil Ahmed" value="<%= formData ? formData.name || '' : '' %>" required autofocus>
-      </div>
+  <div class="auth-panel">
+    <a href="/" class="topbar-back auth-back">
+      <i data-lucide="chevron-left" aria-hidden="true"></i> Cinema
+    </a>
 
-      <div class="form-group">
-        <label for="email" class="form-label">Email Address</label>
-        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" class="form-control" placeholder="name@example.com" value="<%= formData ? formData.email || '' : '' %>" required>
+    <div class="auth-inner">
+      <div class="auth-wordmark">
+        <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
       </div>
 
-      <div class="form-group">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" id="password" name="password" autocomplete="new-password" minlength="6" class="form-control" placeholder="At least 6 characters" required>
-      </div>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">Reserve seats, manage bookings, and access QR tickets anytime.</p>
 
-      <div class="form-group">
-        <label for="confirmPassword" class="form-label">Confirm Password</label>
-        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="6" class="form-control" placeholder="Re-enter password" required>
-      </div>
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert">
+          <i data-lucide="alert-circle" aria-hidden="true"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
 
-      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
-        <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i> Create Account
-      </button>
-    </form>
+      <form action="/auth/register" method="POST">
+        <input type="hidden" name="redirect" value="<%= typeof redirect === 'string' ? redirect : '' %>">
 
-    <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-secondary);">
-      Already have an account? <a href="/auth/login<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>" style="color: var(--accent-red); font-weight: 600;">Log In</a>
+        <div class="form-group">
+          <label for="name" class="form-label">Full name</label>
+          <input type="text" id="name" name="name" autocomplete="name" maxlength="100" class="form-control" placeholder="e.g. Tanvir Hasan" value="<%= formData ? formData.name || '' : '' %>" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="254" class="form-control" placeholder="name@example.com" value="<%= formData ? formData.email || '' : '' %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="new-password" minlength="6" class="form-control" placeholder="At least 6 characters" required>
+            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">Confirm password</label>
+          <div class="password-wrap">
+            <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="6" class="form-control" placeholder="Re-enter password" required>
+            <button type="button" class="password-toggle" data-toggle-password="confirmPassword" aria-label="Show password" aria-pressed="false">
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+          <i data-lucide="user-plus" aria-hidden="true"></i> Create account
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="/auth/login<%= (typeof redirect === 'string' && redirect) ? '?redirect=' + encodeURIComponent(redirect) : '' %>">Sign in</a>
+      </p>
     </div>
   </div>
-</div>
-
-<%- include('partials/footer') %>
+</section>
+<%- include('partials/footer', { hideFooter: true }) %>

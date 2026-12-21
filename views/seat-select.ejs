@@ -1,42 +1,136 @@
-<%- include('partials/header') %>
-<div class="container page-shell">
-  <a href="/movies/<%= showtime.movie_id %>#showtimes" class="back-link"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to showtimes</a>
-  <header class="page-heading seat-page-heading">
-    <h1>Choose your seats</h1>
-    <p><%= showtime.movie_title %> · <%= formatDate(showtime.show_date) %> · <%= formatTime(showtime.show_time) %></p>
-  </header>
-  <div class="seat-booking-layout">
-    <section class="seat-grid-container" aria-label="Choose seats">
-      <div class="cinema-screen-wrap"><div class="cinema-screen">Screen</div><div class="screen-glow"></div></div>
+<%- include('partials/header', { layout: 'booking', backHref: '/movies/' + showtime.movie_id + '#showtimes' }) %>
+<%
+  const trailerSrc = safeTrailer(showtime.trailer_url);
+  const runtimeHrs = showtime.movie_duration ? Math.floor(showtime.movie_duration / 60) : 0;
+  const runtimeMins = showtime.movie_duration ? showtime.movie_duration % 60 : 0;
+  const runtimeLabel = runtimeHrs ? `${runtimeHrs}h ${String(runtimeMins).padStart(2, '0')}m` : `${runtimeMins} min`;
+  const sidebarArt = backdropImage(showtime.backdrop_url) || posterImage(showtime.poster_url);
+%>
+<section class="booking-studio" aria-label="Seat selection">
+  <div class="auditorium-pane">
+    <div class="booking-filter-bar">
+      <div class="booking-filter-field">
+        <span class="booking-filter-label">Auditorium</span>
+        <div class="booking-pill-readout">
+          <span><%= showtime.hall_name %></span>
+          <span class="format-pill"><%= showtime.format %></span>
+        </div>
+      </div>
+
+      <div class="booking-filter-field">
+        <span class="booking-filter-label">Selected Date</span>
+        <div class="booking-pill-readout">
+          <span><%= formatDate(showtime.show_date) %></span>
+        </div>
+      </div>
+
+      <div class="booking-filter-field">
+        <label class="booking-filter-label" for="showtimeSwitch">Show time</label>
+        <% if (typeof otherShowtimes !== 'undefined' && otherShowtimes.length > 1) { %>
+          <div class="select-wrap">
+            <select id="showtimeSwitch" class="booking-select" data-showtime-switch>
+              <% otherShowtimes.forEach(slot => { %>
+                <option value="<%= slot.id %>" <%= slot.id === showtime.id ? 'selected' : '' %>>
+                  <%= formatDate(slot.show_date) %> · <%= formatTime(slot.show_time) %> (<%= slot.format %>)
+                </option>
+              <% }) %>
+            </select>
+            <i data-lucide="chevron-down" class="select-chevron" aria-hidden="true"></i>
+          </div>
+        <% } else { %>
+          <div class="booking-pill-readout">
+            <span><%= formatTime(showtime.show_time) %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="cinema-screen-wrap" aria-hidden="true">
+      <svg class="screen-arc-svg" viewBox="0 0 600 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="screenArcGrad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#d96226" stop-opacity="0.15"/>
+            <stop offset="28%" stop-color="#ef7638" stop-opacity="0.95"/>
+            <stop offset="50%" stop-color="#ffaa70" stop-opacity="1"/>
+            <stop offset="72%" stop-color="#ef7638" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#d96226" stop-opacity="0.15"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 36 Q300 -10 588 36" stroke="url(#screenArcGrad)" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="screen-glow"></div>
+      <div class="screen-label">Screen</div>
+    </div>
+
+    <div class="seat-grid-container">
       <%- include('partials/seat-grid', { showtime, bookedMap, inspector: false }) %>
+    </div>
+
+    <div class="seat-legend-bar">
       <div class="seat-legend">
+        <span class="legend-item"><span class="legend-swatch is-booked"></span> Reserved</span>
         <span class="legend-item"><span class="legend-swatch"></span> Available</span>
         <span class="legend-item"><span class="legend-swatch is-selected"></span> Selected</span>
-        <span class="legend-item"><span class="legend-swatch is-booked"></span> Booked</span>
         <% if (user) { %><span class="legend-item"><span class="legend-swatch is-mine"></span> Your ticket</span><% } %>
       </div>
-    </section>
+      <span class="seat-count-readout" id="selectedCountLabel" aria-live="polite">0 seats selected</span>
+    </div>
+  </div>
 
-    <aside class="booking-summary-card" aria-label="Booking summary">
-      <h2>Booking summary</h2>
-      <div class="summary-movie-header">
-        <img src="<%= posterImage(showtime.poster_url) %>" alt="" class="summary-poster" data-poster>
-        <div><h3 class="summary-title"><%= showtime.movie_title %></h3><p><%= showtime.hall_name %></p><span class="format-pill"><%= showtime.format %></span></div>
+  <aside class="booking-sidebar" aria-label="Booking summary">
+    <div class="sidebar-media">
+      <img src="<%= sidebarArt %>" alt="<%= showtime.movie_title %>" data-poster>
+      <% if (trailerSrc) { %>
+        <button type="button" class="sidebar-trailer-trigger" data-trailer-url="<%= trailerSrc %>" aria-label="Watch trailer for <%= showtime.movie_title %>">
+          <span class="sidebar-play-circle"><i data-lucide="play" aria-hidden="true"></i></span>
+          <span>Watch trailer</span>
+        </button>
+      <% } %>
+    </div>
+
+    <div class="sidebar-body">
+      <% if (showtime.movie_duration) { %><p class="sidebar-runtime"><%= runtimeLabel %></p><% } %>
+      <h1 class="sidebar-title"><%= showtime.movie_title %></h1>
+
+      <dl class="sidebar-detail-block">
+        <dt>Cinema</dt>
+        <dd>Ticket Nau Multiplex</dd>
+      </dl>
+
+      <dl class="sidebar-detail-block">
+        <dt>Screen</dt>
+        <dd><%= showtime.hall_name %> · <span class="format-pill"><%= showtime.format %></span></dd>
+      </dl>
+
+      <div class="sidebar-detail-block">
+        <div class="summary-line">
+          <span>Your Seats (<span id="sidebarSeatCount">0</span> / <%= maxSeats %>)</span>
+          <strong id="seatPrice"><%= formatCurrency(showtime.price) %></strong>
+        </div>
+        <div class="summary-selected-seats" id="selectedSeatsList">
+          <span class="text-muted">Choose seats on the map</span>
+        </div>
       </div>
-      <div class="summary-row"><span>Price per seat</span><strong id="seatPrice"><%= formatCurrency(showtime.price) %></strong></div>
-      <div class="summary-row"><span>Selected seats</span><small>Up to <%= maxSeats %></small></div>
-      <div class="summary-selected-seats" id="selectedSeatsList"><span class="text-muted">Choose seats on the map</span></div>
-      <div class="summary-total" aria-live="polite"><span>Total</span><strong class="total-price" id="totalPrice">৳0</strong></div>
+
+      <div class="summary-total" aria-live="polite">
+        <span>Total</span>
+        <strong class="total-price" id="totalPrice">৳0</strong>
+      </div>
+
       <p class="alert alert-error" id="bookingError" role="alert" hidden></p>
+
       <button type="button" class="btn btn-primary btn-lg" id="confirmBookBtn" disabled
-        data-price="<%= showtime.price %>" data-showtime-id="<%= showtime.id %>" data-start="<%= showtime.show_date + 'T' + showtime.show_time %>" data-max-seats="<%= maxSeats %>"
+        data-price="<%= showtime.price %>" data-showtime-id="<%= showtime.id %>"
+        data-start="<%= showtime.show_date + 'T' + showtime.show_time %>" data-max-seats="<%= maxSeats %>"
         data-login="<%= user ? '' : '/auth/login?redirect=' + encodeURIComponent(currentPath) %>">
-        <i data-lucide="ticket" aria-hidden="true"></i><span><%= user ? 'Confirm booking' : 'Sign in to book' %></span>
+        <i data-lucide="ticket" aria-hidden="true"></i>
+        <span><%= user ? 'Buy Ticket' : 'Sign in to book' %></span>
       </button>
+
       <small class="booking-note">Demo checkout · No payment collected</small>
       <noscript>Enable JavaScript to select seats and confirm a booking.</noscript>
-    </aside>
-  </div>
-</div>
-<script src="/js/seat-selector.js" defer></script>
-<%- include('partials/footer') %>
+    </div>
+  </aside>
+</section>
+<script src="/js/seat-selector.js?v=2" defer></script>
+<%- include('partials/footer', { hideFooter: true }) %>

@@ -1,12 +1,14 @@
   </main>
-  <footer class="footer">
-    <div class="container footer-bar">
-      <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
-      <p>Portfolio demo · Ticket purchases are simulated</p>
-      <a href="/movies">Movie lineup <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-    </div>
-    <div class="container footer-credit">Movie artwork and metadata provided by TMDB.</div>
-  </footer>
+  <% if (!(typeof hideFooter !== 'undefined' && hideFooter)) { %>
+    <footer class="footer">
+      <div class="container footer-bar">
+        <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
+        <p>Portfolio demo · Ticket purchases are simulated</p>
+        <a href="/movies">Movie lineup <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="container footer-credit">Movie artwork and metadata provided by TMDB.</div>
+    </footer>
+  <% } %>
   <dialog class="trailer-dialog" id="trailerModal" aria-label="Movie trailer">
     <div class="trailer-bar">
       <span>Movie trailer</span>

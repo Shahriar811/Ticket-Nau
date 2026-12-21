@@ -12,10 +12,21 @@ const orderIdPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 function findBookableShow(id) {
   const now = cinemaNow();
   return db.prepare(
-    "SELECT s.*, m.title AS movie_title, m.poster_url, h.name AS hall_name, h.rows AS hall_rows, h.cols AS hall_cols " +
+    "SELECT s.*, m.title AS movie_title, m.poster_url, m.backdrop_url, m.trailer_url, m.duration AS movie_duration, m.genre AS movie_genre, " +
+    "h.name AS hall_name, h.screen_type, h.rows AS hall_rows, h.cols AS hall_cols " +
     "FROM showtimes s JOIN movies m ON m.id = s.movie_id JOIN halls h ON h.id = s.hall_id " +
     "WHERE s.id = ? AND m.status != 'archived' AND " + upcomingShowSql
   ).get(id, now.date, now.time);
+}
+
+function getMovieShowtimes(movieId) {
+  const now = cinemaNow();
+  return db.prepare(
+    "SELECT s.id, s.show_date, s.show_time, s.format, s.price, h.name AS hall_name " +
+    "FROM showtimes s JOIN halls h ON h.id = s.hall_id " +
+    "WHERE s.movie_id = ? AND " + upcomingShowSql + " " +
+    "ORDER BY s.show_date ASC, s.show_time ASC"
+  ).all(movieId, now.date, now.time);
 }
 
 function getBookedSeats(showtimeId, userId) {
@@ -40,6 +51,7 @@ router.get('/select-seat/:showtimeId', (req, res) => {
   res.set('Cache-Control', 'no-store').render('seat-select', {
     title: 'Select seats | ' + showtime.movie_title,
     showtime,
+    otherShowtimes: getMovieShowtimes(showtime.movie_id),
     bookedMap: Object.fromEntries(getBookedSeats(showtime.id, req.user?.id).map(seat => [seat.seat, seat])),
     maxSeats
   });

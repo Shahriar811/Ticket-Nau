@@ -1,57 +1,73 @@
-<%- include('partials/header') %>
-
-<div class="container">
-  <div class="form-card">
-    <h1 class="form-title">Welcome Back</h1>
-    <p class="form-subtitle">Sign in to book seats and find your tickets.</p>
-
-    <% if (error) { %>
-      <div class="alert alert-error">
-        <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
-        <span><%= error %></span>
+<%- include('partials/header', { layout: 'auth' }) %>
+<% const posters = (typeof collagePosters !== 'undefined' && collagePosters.length === 4) ? collagePosters : ['/images/movies/1368337-poster.jpg', '/images/movies/1170608-poster.jpg', '/images/movies/1003596-poster.jpg', '/images/movies/1300968-poster.jpg']; %>
+<section class="auth-split">
+  <div class="auth-collage" aria-hidden="true">
+    <% posters.forEach(src => { %>
+      <div class="auth-collage-tile">
+        <img src="<%= posterImage(src) %>" alt="" loading="eager" data-poster>
       </div>
-    <% } %>
+    <% }) %>
+  </div>
 
-    <% if (demoMode) { %>
-    <div style="background: rgba(245, 158, 11, 0.08); border: 1px dashed rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 24px;">
-      <div style="font-size: 0.8rem; font-weight: 700; color: var(--accent-gold); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-        <i data-lucide="key" style="width: 14px; height: 14px;"></i> Demo accounts
+  <div class="auth-panel">
+    <a href="/" class="topbar-back auth-back">
+      <i data-lucide="chevron-left" aria-hidden="true"></i> Cinema
+    </a>
+
+    <div class="auth-inner">
+      <div class="auth-wordmark">
+        <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
       </div>
-      <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn btn-sm btn-gold" id="demoAdminBtn" style="font-size: 0.75rem; flex: 1;">
-          Use demo admin
+
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-subtitle">Sign in to reserve seats and view your digital tickets.</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert">
+          <i data-lucide="alert-circle" aria-hidden="true"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <% if (demoMode) { %>
+        <div class="demo-box">
+          <div class="demo-box-title"><i data-lucide="key-round" aria-hidden="true"></i> Quick demo access</div>
+          <div class="demo-box-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="demoAdminBtn">Demo admin</button>
+            <button type="button" class="btn btn-sm btn-outline" id="demoUserBtn">Demo guest</button>
+          </div>
+        </div>
+      <% } %>
+
+      <form action="/auth/login" method="POST">
+        <input type="hidden" name="redirect" value="<%= redirect %>">
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" class="form-control" placeholder="name@example.com" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" class="form-control" placeholder="Enter your password" required>
+            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+          <i data-lucide="log-in" aria-hidden="true"></i> Sign in
         </button>
-        <button type="button" class="btn btn-sm btn-outline" id="demoUserBtn" style="font-size: 0.75rem; flex: 1;">
-          Use demo guest
-        </button>
-      </div>
-    </div>
+      </form>
 
-    <% } %>
-
-    <form action="/auth/login" method="POST">
-      <input type="hidden" name="redirect" value="<%= redirect %>">
-
-      <div class="form-group">
-        <label for="email" class="form-label">Email Address</label>
-        <input type="email" id="email" name="email" autocomplete="email" class="form-control" placeholder="name@example.com" required autofocus>
-      </div>
-
-      <div class="form-group">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" class="form-control" placeholder="••••••••" required>
-      </div>
-
-      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 10px;">
-        <i data-lucide="log-in" style="width: 18px; height: 18px;"></i> Sign In
-      </button>
-    </form>
-
-    <div style="text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--text-secondary);">
-      Don't have an account? <a href="/auth/register<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>" style="color: var(--accent-red); font-weight: 600;">Create one now</a>
+      <p class="auth-switch">
+        Need an account? <a href="/auth/register<%= redirect ? '?redirect=' + encodeURIComponent(redirect) : '' %>">Create one now</a>
+      </p>
     </div>
   </div>
-</div>
+</section>
 
 <script>
   document.getElementById('demoAdminBtn')?.addEventListener('click', () => {
@@ -63,5 +79,4 @@
     document.getElementById('password').value = 'user123';
   });
 </script>
-
-<%- include('partials/footer') %>
+<%- include('partials/footer', { hideFooter: true }) %>

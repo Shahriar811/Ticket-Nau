@@ -71,9 +71,21 @@
   <div class="seat-booking-layout">
     <!-- Seat Grid Section -->
     <div>
-      <div class="cinema-screen-wrap">
-        <div class="cinema-screen">Screen</div>
+      <div class="cinema-screen-wrap" aria-hidden="true">
+        <svg class="screen-arc-svg" viewBox="0 0 600 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="adminScreenArcGrad" x1="0" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#d96226" stop-opacity="0.15"/>
+              <stop offset="28%" stop-color="#ef7638" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#ffaa70" stop-opacity="1"/>
+              <stop offset="72%" stop-color="#ef7638" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#d96226" stop-opacity="0.15"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 36 Q300 -10 588 36" stroke="url(#adminScreenArcGrad)" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
         <div class="screen-glow"></div>
+        <div class="screen-label">Screen</div>
       </div>
 
       <div class="seat-grid-container">
@@ -96,7 +108,7 @@
     <div>
       <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px; position: sticky; top: 100px;">
         <h3 style="font-size: 1.2rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-          <i data-lucide="user-check" style="color: var(--accent-red); width: 18px; height: 18px;"></i>
+          <i data-lucide="user-check" style="color: var(--accent-copper-bright); width: 18px; height: 18px;"></i>
           Seat Patron Inspector
         </h3>
 
@@ -108,7 +120,7 @@
         <div id="inspectorDetails" style="display: none;">
           <div style="background: var(--bg-tertiary); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 16px;">
             <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Selected Seat</div>
-            <div id="inspectSeatName" style="font-family: var(--font-display); font-size: 2.2rem; color: var(--accent-red); line-height: 1.1; margin-top: 4px;"></div>
+            <div id="inspectSeatName" style="font-family: var(--font-display); font-size: 2.2rem; color: var(--accent-copper-bright); line-height: 1.1; margin-top: 4px;"></div>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">

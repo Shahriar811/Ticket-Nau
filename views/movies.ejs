@@ -1,9 +1,11 @@
 <%- include('partials/header') %>
 <div class="container page-shell">
-  <header class="page-heading">
+  <header class="page-heading reveal">
+    <span class="section-kicker">Ticket Nau catalog</span>
     <h1>Movie lineup</h1>
+    <p>Pick a screening, choose your exact seats, and download your QR ticket.</p>
   </header>
-  <div class="lineup-tools">
+  <div class="lineup-tools reveal" style="--reveal-delay: 60ms;">
     <nav class="filter-tabs" aria-label="Movie status">
       <% [['all', 'All films'], ['now_showing', 'Now showing'], ['coming_soon', 'Coming soon']].forEach(([value, label]) => {
         const query = new URLSearchParams({ status: value });
@@ -17,16 +19,16 @@
       <input type="hidden" name="status" value="<%= currentStatus %>">
       <% if (selectedGenre) { %><input type="hidden" name="genre" value="<%= selectedGenre %>"><% } %>
       <label class="sr-only" for="movieSearch">Search movies</label>
-      <input class="form-control" type="search" id="movieSearch" name="search" value="<%= searchQuery %>" placeholder="Search movies">
+      <input class="form-control" type="search" id="movieSearch" name="search" value="<%= searchQuery %>" placeholder="Search movies, genres…">
       <button class="btn btn-outline" aria-label="Search"><i data-lucide="search" aria-hidden="true"></i></button>
     </form>
   </div>
   <% if (movies.length) { %>
     <div class="film-grid">
-      <% movies.forEach(movie => { %><%- include('partials/movie-card', { movie, showCount: movie.showtime_count }) %><% }) %>
+      <% movies.forEach((movie, cardIndex) => { %><%- include('partials/movie-card', { movie, showCount: movie.showtime_count, cardIndex }) %><% }) %>
     </div>
   <% } else { %>
-    <div class="empty-panel">
+    <div class="empty-panel reveal">
       <h2>No movies found</h2>
       <p>Try a different search or browse the full lineup.</p>
       <a href="/movies" class="btn btn-outline">View all movies</a>

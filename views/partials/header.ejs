@@ -3,35 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11100f">
+  <meta name="theme-color" content="#070708">
   <title><%= title %></title>
   <link rel="icon" href="/images/ticket-icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=2">
   <script src="/js/lucide.min.js" defer></script>
-  <script src="/js/main.js" defer></script>
+  <script src="/js/main.js?v=2" defer></script>
 </head>
 <body>
+  <div class="page-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="navbar">
-    <div class="container nav-container">
-      <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>" <%= currentPath === '/' ? 'aria-current=page' : '' %>>Home</a>
-        <a href="/movies" class="nav-link <%= currentPath.startsWith('/movies') ? 'active' : '' %>" <%= currentPath.startsWith('/movies') ? 'aria-current=page' : '' %>>Movies</a>
-        <% if (user) { %><a href="/user/dashboard" class="nav-link <%= currentPath.startsWith('/user') ? 'active' : '' %>">My bookings</a><% } %>
-        <% if (user?.role === 'admin') { %><a href="/admin/dashboard" class="nav-link <%= currentPath.startsWith('/admin') ? 'active' : '' %>">Admin</a><% } %>
-      </nav>
-      <div class="nav-auth">
-        <% if (user) { %>
-          <a href="/auth/logout" class="btn btn-sm btn-outline"><i data-lucide="log-out" aria-hidden="true"></i> Sign out</a>
-        <% } else { %>
-          <a href="/auth/login" class="nav-link">Sign in</a>
-          <a href="/auth/register" class="btn btn-sm btn-primary"><i data-lucide="user-plus" aria-hidden="true"></i> Sign up</a>
-        <% } %>
+  <% const pageLayout = typeof layout === 'string' ? layout : 'default'; %>
+  <% const firstName = user?.name ? user.name.trim().split(/\s+/)[0] : ''; %>
+  <% if (pageLayout === 'booking') { %>
+    <header class="booking-topbar">
+      <div class="container booking-topbar-inner">
+        <a href="<%= typeof backHref === 'string' ? backHref : '/movies' %>" class="topbar-back">
+          <i data-lucide="chevron-left" aria-hidden="true"></i> Back
+        </a>
+        <nav class="booking-stepper" aria-label="Booking progress">
+          <span class="stepper-item is-done"><span class="stepper-num">01</span> <span class="step-label-full">Choose a movie</span><span class="step-label-short" aria-hidden="true">Movie</span></span>
+          <span class="stepper-item is-active" aria-current="step"><span class="stepper-num">02</span> <span class="step-label-full">Choose seats</span><span class="step-label-short" aria-hidden="true">Seats</span></span>
+          <span class="stepper-item"><span class="stepper-num">03</span> <span class="step-label-full">Purchase</span><span class="step-label-short" aria-hidden="true">Pay</span></span>
+          <span class="stepper-item"><span class="stepper-num">04</span> <span class="step-label-full">Complete</span><span class="step-label-short" aria-hidden="true">Done</span></span>
+        </nav>
+        <div class="nav-auth">
+          <% if (user) { %>
+            <a href="/user/dashboard" class="user-chip" title="My bookings">
+              <span class="user-avatar" aria-hidden="true"><%= firstName.slice(0, 1) || 'U' %></span>
+              <span class="user-name">Hi, <%= firstName %></span>
+            </a>
+          <% } else { %>
+            <a href="/auth/login?redirect=<%= encodeURIComponent(currentPath) %>" class="btn btn-sm btn-outline">Sign in</a>
+          <% } %>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
+  <% } else if (pageLayout !== 'auth') { %>
+    <header class="navbar">
+      <div class="container nav-container">
+        <a href="/" class="logo"><span class="brand-icon"><i data-lucide="ticket" aria-hidden="true"></i></span> TICKET<span class="brand-accent">NAU</span></a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>" <%= currentPath === '/' ? 'aria-current=page' : '' %>>Home</a>
+          <a href="/movies" class="nav-link <%= currentPath.startsWith('/movies') ? 'active' : '' %>" <%= currentPath.startsWith('/movies') ? 'aria-current=page' : '' %>>Movies</a>
+          <% if (user) { %><a href="/user/dashboard" class="nav-link <%= currentPath.startsWith('/user') ? 'active' : '' %>">My bookings</a><% } %>
+          <% if (user?.role === 'admin') { %><a href="/admin/dashboard" class="nav-link <%= currentPath.startsWith('/admin') ? 'active' : '' %>">Admin</a><% } %>
+        </nav>
+        <div class="nav-auth">
+          <% if (user) { %>
+            <a href="/user/dashboard" class="user-chip" title="My bookings">
+              <span class="user-avatar" aria-hidden="true"><%= firstName.slice(0, 1) || 'U' %></span>
+              <span class="user-name">Hi, <%= firstName %></span>
+            </a>
+            <a href="/auth/logout" class="btn btn-sm btn-outline"><i data-lucide="log-out" aria-hidden="true"></i> Sign out</a>
+          <% } else { %>
+            <a href="/auth/login" class="nav-link">Sign in</a>
+            <a href="/auth/register" class="btn btn-sm btn-primary"><i data-lucide="user-plus" aria-hidden="true"></i> Sign up</a>
+          <% } %>
+        </div>
+      </div>
+    </header>
+  <% } %>
   <main id="main-content">

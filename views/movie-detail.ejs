@@ -4,25 +4,30 @@
   <div class="container movie-feature-content">
     <a class="back-link" href="/movies"><i data-lucide="arrow-left" aria-hidden="true"></i> Movie lineup</a>
     <div class="movie-feature-grid">
-      <img class="detail-poster" src="<%= posterImage(movie.poster_url) %>" alt="" data-poster>
-      <div>
-        <p class="feature-label"><span></span><%= movie.status === 'coming_soon' ? 'COMING SOON' : 'NOW SHOWING' %></p>
+      <img class="detail-poster" src="<%= posterImage(movie.poster_url) %>" alt="<%= movie.title %> poster" data-poster>
+      <div class="feature-copy">
+        <p class="feature-label"><span></span><%= movie.status === 'coming_soon' ? 'Coming soon' : 'Now showing' %></p>
         <h1><%= movie.title %></h1>
         <div class="feature-meta">
           <% if (movie.rating) { %><span class="film-score"><i data-lucide="star" aria-hidden="true"></i> <%= movie.rating %></span><% } %>
           <span><%= movie.duration %> min</span>
           <% if (movie.genre) { %><span><%= movie.genre %></span><% } %>
+          <% if (movie.release_date) { %><span><%= formatDate(movie.release_date) %></span><% } %>
         </div>
         <% if (movie.description) { %><p class="feature-description"><%= movie.description %></p><% } %>
         <% if (movie.cast.length) { %>
-          <p class="cast-line"><strong>Cast</strong> <%= movie.cast.slice(0, 5).map(person => person.name).join(', ') %></p>
+          <div class="cast-chips" aria-label="Cast">
+            <% movie.cast.slice(0, 6).forEach(person => { %>
+              <span class="cast-chip"><%= person.name %></span>
+            <% }) %>
+          </div>
         <% } %>
         <div class="hero-actions">
           <% if (Object.keys(showtimesByDate).length) { %>
-            <a href="#showtimes" class="btn btn-primary"><i data-lucide="ticket" aria-hidden="true"></i> View showtimes</a>
+            <a href="#showtimes" class="btn btn-primary btn-lg"><i data-lucide="ticket" aria-hidden="true"></i> View showtimes</a>
           <% } %>
           <% if (safeTrailer(movie.trailer_url)) { %>
-            <button type="button" class="btn btn-outline" data-trailer-url="<%= safeTrailer(movie.trailer_url) %>"><i data-lucide="play" aria-hidden="true"></i> Trailer</button>
+            <button type="button" class="btn btn-outline btn-lg" data-trailer-url="<%= safeTrailer(movie.trailer_url) %>"><i data-lucide="play" aria-hidden="true"></i> Watch trailer</button>
           <% } %>
         </div>
       </div>
@@ -30,15 +35,18 @@
   </div>
 </section>
 <section id="showtimes" class="container page-shell">
-  <header class="section-header">
-    <h2 class="section-title">Showtimes</h2>
+  <header class="section-header reveal">
+    <div>
+      <span class="section-kicker">Step 01 · Pick a screening</span>
+      <h2 class="section-title">Showtimes</h2>
+    </div>
     <p class="text-muted"><%= cinemaTimeZone.replaceAll('_', ' ').replace('/', ' / ') %></p>
   </header>
   <% const dates = Object.entries(showtimesByDate); %>
   <% if (dates.length) { %>
     <div class="show-day-list">
-      <% dates.forEach(([date, shows]) => { %>
-        <section class="show-day">
+      <% dates.forEach(([date, shows], dayIdx) => { %>
+        <section class="show-day reveal" style="--reveal-delay: <%= Math.min(dayIdx, 5) * 60 %>ms;">
           <h3><i data-lucide="calendar-days" aria-hidden="true"></i> <%= formatDate(date) %></h3>
           <div class="show-grid">
             <% shows.forEach(show => { %>
@@ -58,9 +66,9 @@
       <% }) %>
     </div>
   <% } else { %>
-    <div class="empty-panel">
+    <div class="empty-panel reveal">
       <h3>No upcoming screenings</h3>
-      <p>Check the movie lineup for other showtimes.</p>
+      <p><%= movie.status === 'coming_soon' ? 'Tickets will open closer to the release date.' : 'Check the movie lineup for other showtimes.' %></p>
       <a href="<%= user?.role === 'admin' ? '/admin/shows' : '/movies' %>" class="btn btn-outline"><%= user?.role === 'admin' ? 'Schedule a screening' : 'Browse movies' %></a>
     </div>
   <% } %>

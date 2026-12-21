@@ -8,6 +8,25 @@ const { JWT_SECRET } = require('../middleware/auth');
 const cookieOptions = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' };
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const defaultCollagePosters = [
+  '/images/movies/1368337-poster.jpg',
+  '/images/movies/1170608-poster.jpg',
+  '/images/movies/1003596-poster.jpg',
+  '/images/movies/1300968-poster.jpg'
+];
+
+function getCollagePosters() {
+  try {
+    const rows = db.prepare(
+      "SELECT poster_url FROM movies WHERE status != 'archived' AND poster_url IS NOT NULL AND poster_url != '' " +
+      "ORDER BY (tmdb_id IN (1368337, 1170608, 1003596, 1300968)) DESC, rating DESC, id DESC LIMIT 4"
+    ).all();
+    return rows.length === 4 ? rows.map(row => row.poster_url) : defaultCollagePosters;
+  } catch {
+    return defaultCollagePosters;
+  }
+}
+
 function localRedirect(value) {
   if (typeof value !== 'string' || !value.startsWith('/') || /[\\\x00-\x1f]/.test(value) || value.startsWith('//')) return '';
   return value;
@@ -21,6 +40,7 @@ router.get('/login', (req, res) => {
   res.render('login', {
     title: 'Login - Ticket Nau',
     redirect: localRedirect(req.query.redirect),
+    collagePosters: getCollagePosters(),
     error: null
   });
 });
@@ -34,6 +54,7 @@ router.post('/login', (req, res) => {
     return res.render('login', {
       title: 'Login - Ticket Nau',
       redirect: redirect || '',
+      collagePosters: getCollagePosters(),
       error: 'Please provide both email and password.'
     });
   }
@@ -47,6 +68,7 @@ router.post('/login', (req, res) => {
     return res.render('login', {
       title: 'Login - Ticket Nau',
       redirect: redirect || '',
+      collagePosters: getCollagePosters(),
       error: 'Invalid email or password.'
     });
   }
@@ -80,6 +102,7 @@ router.get('/register', (req, res) => {
   res.render('register', {
     title: 'Register - Ticket Nau',
     redirect,
+    collagePosters: getCollagePosters(),
     error: null,
     formData: {}
   });
@@ -96,6 +119,8 @@ router.post('/register', (req, res) => {
   if (!name || name.length > 100 || email.length > 254 || !emailPattern.test(email) || typeof password !== 'string') {
     return res.render('register', {
       title: 'Register - Ticket Nau',
+      redirect,
+      collagePosters: getCollagePosters(),
       error: 'Enter your name, a valid email address, and a password.',
       formData: { name, email }
     });
@@ -104,6 +129,8 @@ router.post('/register', (req, res) => {
   if (password !== confirmPassword) {
     return res.render('register', {
       title: 'Register - Ticket Nau',
+      redirect,
+      collagePosters: getCollagePosters(),
       error: 'Passwords do not match.',
       formData: { name, email }
     });
@@ -112,6 +139,8 @@ router.post('/register', (req, res) => {
   if (password.length < 6 || Buffer.byteLength(password) > 72) {
     return res.render('register', {
       title: 'Register - Ticket Nau',
+      redirect,
+      collagePosters: getCollagePosters(),
       error: 'Use at least 6 characters and no more than 72 bytes.',
       formData: { name, email }
     });
@@ -125,6 +154,8 @@ router.post('/register', (req, res) => {
   if (!result.changes) {
     return res.render('register', {
       title: 'Register - Ticket Nau',
+      redirect,
+      collagePosters: getCollagePosters(),
       error: 'An account with this email already exists.',
       formData: { name, email }
     });

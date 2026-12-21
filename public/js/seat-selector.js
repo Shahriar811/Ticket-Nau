@@ -3,7 +3,10 @@ const buttons = Array.from(document.querySelectorAll('.seat-btn[data-seat]'));
 const seatList = document.getElementById('selectedSeatsList');
 const total = document.getElementById('totalPrice');
 const priceLabel = document.getElementById('seatPrice');
+const countLabel = document.getElementById('selectedCountLabel');
+const sidebarCount = document.getElementById('sidebarSeatCount');
 const errorLabel = document.getElementById('bookingError');
+let lastTotalText = total?.textContent || '';
 const buttonLabel = bookButton.querySelector('span');
 const showtimeId = Number(bookButton.dataset.showtimeId);
 const expectedStart = bookButton.dataset.start;
@@ -38,7 +41,19 @@ function renderSelection() {
   }
   seatList.replaceChildren(...chips);
   priceLabel.textContent = '৳' + currency.format(price);
-  total.textContent = '৳' + currency.format(price * selected.size);
+  const nextTotalText = '৳' + currency.format(price * selected.size);
+  total.textContent = nextTotalText;
+  if (nextTotalText !== lastTotalText) {
+    lastTotalText = nextTotalText;
+    total.classList.remove('is-ticking');
+    void total.offsetWidth;
+    total.classList.add('is-ticking');
+  }
+  if (countLabel) {
+    countLabel.textContent = selected.size === 1 ? '1 seat selected' : selected.size + ' seats selected';
+    countLabel.classList.toggle('has-seats', selected.size > 0);
+  }
+  if (sidebarCount) sidebarCount.textContent = String(selected.size);
   bookButton.disabled = pending || closed || !selected.size;
   buttons.forEach(button => {
     const isSelected = selected.has(button.dataset.seat);
@@ -123,6 +138,9 @@ buttons.forEach(button => button.addEventListener('click', () => {
     showError('Choose up to ' + maxSeats + ' seats per booking.');
     return;
   }
+  button.classList.remove('is-pop');
+  void button.offsetWidth;
+  button.classList.add('is-pop');
   orderId = undefined;
   needsRetry = false;
   showError();
@@ -171,7 +189,7 @@ bookButton.addEventListener('click', async () => {
     showError('Connection interrupted. Try again to confirm the same order.');
   } finally {
     pending = false;
-    buttonLabel.textContent = 'Confirm booking';
+    buttonLabel.textContent = 'Buy Ticket';
     renderSelection();
   }
 });
