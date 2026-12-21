@@ -151,14 +151,149 @@ function seed() {
     console.log('Seeded users (admin@ticketnau.com, user@ticketnau.com).');
   }
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      id TEXT PRIMARY KEY,
+      applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
   // Seed sample rich movies if empty
   const movieCount = db.prepare('SELECT COUNT(*) as count FROM movies').get();
   const freshCatalog = movieCount.count === 0 && !db.prepare("SELECT 1 FROM sqlite_sequence WHERE name = 'movies'").get();
+  const insertMovie = db.prepare(`
+    INSERT INTO movies (tmdb_id, title, genre, duration, description, poster_url, backdrop_url, trailer_url, rating, release_date, cast_json, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const lineup2026 = [
+    [
+      1003596,
+      'Avengers: Doomsday',
+      'Action, Sci-Fi, Adventure',
+      151,
+      'Beloved heroes from three distinct universes are thrust onto a deadly collision course as multiverse-collapsing incursions threaten total extinction. They must unite to confront an existential threat unlike anything they have ever faced: Doctor Doom.',
+      'https://image.tmdb.org/t/p/w500/cWXtJhrlruF8CeYuaBGE8vdj3Q9.jpg',
+      'https://image.tmdb.org/t/p/w1280/6KDDoTq8Vq3HuQHULzuvPiCJbMI.jpg',
+      'https://www.youtube.com/embed/irVNGjRFZGk',
+      6.9,
+      '2026-12-18',
+      JSON.stringify([
+        { name: 'Robert Downey Jr.', character: 'Victor Von Doom / Doctor Doom' },
+        { name: 'Pedro Pascal', character: 'Reed Richards / Mister Fantastic' },
+        { name: 'Vanessa Kirby', character: 'Sue Storm / Invisible Woman' },
+        { name: 'Chris Hemsworth', character: 'Thor' },
+        { name: 'Anthony Mackie', character: 'Sam Wilson / Captain America' },
+        { name: 'Florence Pugh', character: 'Yelena Belova' }
+      ]),
+      'now_showing'
+    ],
+    [
+      1170608,
+      'Dune: Part Three',
+      'Sci-Fi, Adventure, Drama',
+      150,
+      'Set nearly two decades after Paul Atreides seized control of the Imperium, Emperor Paul confronts the devastating consequences of the holy war waged in his name. Haunted by visions of imperial collapse and a sweeping political conspiracy, he must face old allies and dangerous new threats.',
+      'https://image.tmdb.org/t/p/w500/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg',
+      'https://image.tmdb.org/t/p/w1280/Ab0xvjvnZIbqKUItfX08jf1qH17.jpg',
+      'https://www.youtube.com/embed/NdvqHc56lE0',
+      7.9,
+      '2026-12-18',
+      JSON.stringify([
+        { name: 'Timothée Chalamet', character: 'Paul Atreides' },
+        { name: 'Zendaya', character: 'Chani' },
+        { name: 'Florence Pugh', character: 'Princess Irulan' },
+        { name: 'Rebecca Ferguson', character: 'Lady Jessica' },
+        { name: 'Javier Bardem', character: 'Stilgar' },
+        { name: 'Robert Pattinson', character: 'Scytale' }
+      ]),
+      'now_showing'
+    ],
+    [
+      1300968,
+      'The Hunger Games: Sunrise on the Reaping',
+      'Sci-Fi, Action, Adventure',
+      158,
+      'Set 24 years before the events of the original Hunger Games, the 50th Annual Hunger Games—the Second Quarter Quell—pits twice the usual number of tributes against one another. Sixteen-year-old Haymitch Abernathy from District 12 enters the arena and dares to challenge the Capitol from within.',
+      'https://image.tmdb.org/t/p/w500/5ffVOGY3x3Sn3jovzvycJeizpks.jpg',
+      'https://image.tmdb.org/t/p/w1280/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg',
+      'https://www.youtube.com/embed/lYXtL5TreOE',
+      7.6,
+      '2026-11-20',
+      JSON.stringify([
+        { name: 'Joseph Zada', character: 'Haymitch Abernathy' },
+        { name: 'Mckenna Grace', character: 'Maysilee Donner' },
+        { name: 'Ralph Fiennes', character: 'President Snow' },
+        { name: 'Jesse Plemons', character: 'Plutarch Heavensbee' },
+        { name: 'Elle Fanning', character: 'Effie Trinket' },
+        { name: 'Kieran Culkin', character: 'Caesar Flickerman' }
+      ]),
+      'now_showing'
+    ],
+    [
+      1400940,
+      'Clayface',
+      'Horror, Sci-Fi, Thriller',
+      108,
+      'After a local crime boss leaves rising Hollywood actor Matt Hagen horribly disfigured, he turns to an experimental treatment that restores his appearance. When unforeseen side effects warp his body and grip on reality, Matt spirals down a dark path of obsession and vengeance.',
+      'https://image.tmdb.org/t/p/w500/9l1NuFjel2j89hiuiJbsxfblqjy.jpg',
+      'https://image.tmdb.org/t/p/w1280/xSDoxv4pHvs4xZjvTb0Iqg1A6ro.jpg',
+      'https://www.youtube.com/embed/OGO4Mqvo3jI',
+      7.4,
+      '2026-10-23',
+      JSON.stringify([
+        { name: 'Tom Rhys Harries', character: 'Matt Hagen / Clayface' },
+        { name: 'Naomi Ackie', character: 'Caitlyn Corr' },
+        { name: 'Max Minghella' },
+        { name: 'David Dencik' },
+        { name: 'Eddie Marsan' }
+      ]),
+      'now_showing'
+    ],
+    [
+      1368337,
+      'The Odyssey',
+      'Action, Adventure, Fantasy',
+      173,
+      "Adapted from Homer's ancient Greek epic by Christopher Nolan, Odysseus, the king of Ithaca, endures a perilous decade-long voyage home after the Trojan War—confronting monsters, wrathful gods, and treacherous seas to reunite with his wife Penelope and son Telemachus.",
+      'https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg',
+      'https://image.tmdb.org/t/p/w1280/c7btGYblBnfAaw713WvFM0Kimc7.jpg',
+      'https://www.youtube.com/embed/f_bKjZeJBBI',
+      8.2,
+      '2026-07-17',
+      JSON.stringify([
+        { name: 'Matt Damon', character: 'Odysseus' },
+        { name: 'Tom Holland', character: 'Telemachus' },
+        { name: 'Anne Hathaway', character: 'Penelope' },
+        { name: 'Robert Pattinson', character: 'Antinous' },
+        { name: 'Zendaya', character: 'Athena' },
+        { name: "Lupita Nyong'o", character: 'Helen of Troy / Clytemnestra' }
+      ]),
+      'now_showing'
+    ],
+    [
+      null,
+      'King',
+      'Action, Thriller',
+      197,
+      'Directed by Siddharth Anand, King follows a feared, enigmatic underworld figure haunted by a violent past. Thrust into a high-stakes game of power, betrayal, and vengeance, he risks everything to protect the one person who could change his fate.',
+      '/images/movies/king-poster.jpg',
+      '/images/movies/king-backdrop.jpg',
+      'https://www.youtube.com/embed/ICA0FzFn1eE',
+      0,
+      '2026-12-24',
+      JSON.stringify([
+        { name: 'Shah Rukh Khan' },
+        { name: 'Suhana Khan' },
+        { name: 'Deepika Padukone' },
+        { name: 'Abhishek Bachchan' },
+        { name: 'Anil Kapoor' },
+        { name: 'Rani Mukerji' }
+      ]),
+      'coming_soon'
+    ]
+  ];
+
   if (sampleCatalog && freshCatalog) {
-    const insertMovie = db.prepare(`
-      INSERT INTO movies (tmdb_id, title, genre, duration, description, poster_url, backdrop_url, trailer_url, rating, release_date, cast_json, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
 
     insertMovie.run(
       27205,
@@ -241,138 +376,28 @@ function seed() {
       'coming_soon'
     );
 
-    insertMovie.run(
-      1003596,
-      'Avengers: Doomsday',
-      'Action, Sci-Fi, Adventure',
-      151,
-      'Beloved heroes from three distinct universes are thrust onto a deadly collision course as multiverse-collapsing incursions threaten total extinction. They must unite to confront an existential threat unlike anything they have ever faced: Doctor Doom.',
-      'https://image.tmdb.org/t/p/w500/cWXtJhrlruF8CeYuaBGE8vdj3Q9.jpg',
-      'https://image.tmdb.org/t/p/w1280/6KDDoTq8Vq3HuQHULzuvPiCJbMI.jpg',
-      'https://www.youtube.com/embed/irVNGjRFZGk',
-      6.9,
-      '2026-12-18',
-      JSON.stringify([
-        { name: 'Robert Downey Jr.', character: 'Victor Von Doom / Doctor Doom' },
-        { name: 'Pedro Pascal', character: 'Reed Richards / Mister Fantastic' },
-        { name: 'Vanessa Kirby', character: 'Sue Storm / Invisible Woman' },
-        { name: 'Chris Hemsworth', character: 'Thor' },
-        { name: 'Anthony Mackie', character: 'Sam Wilson / Captain America' },
-        { name: 'Florence Pugh', character: 'Yelena Belova' }
-      ]),
-      'now_showing'
-    );
-
-    insertMovie.run(
-      1170608,
-      'Dune: Part Three',
-      'Sci-Fi, Adventure, Drama',
-      150,
-      'Set nearly two decades after Paul Atreides seized control of the Imperium, Emperor Paul confronts the devastating consequences of the holy war waged in his name. Haunted by visions of imperial collapse and a sweeping political conspiracy, he must face old allies and dangerous new threats.',
-      'https://image.tmdb.org/t/p/w500/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg',
-      'https://image.tmdb.org/t/p/w1280/Ab0xvjvnZIbqKUItfX08jf1qH17.jpg',
-      'https://www.youtube.com/embed/NdvqHc56lE0',
-      7.9,
-      '2026-12-18',
-      JSON.stringify([
-        { name: 'Timothée Chalamet', character: 'Paul Atreides' },
-        { name: 'Zendaya', character: 'Chani' },
-        { name: 'Florence Pugh', character: 'Princess Irulan' },
-        { name: 'Rebecca Ferguson', character: 'Lady Jessica' },
-        { name: 'Javier Bardem', character: 'Stilgar' },
-        { name: 'Robert Pattinson', character: 'Scytale' }
-      ]),
-      'now_showing'
-    );
-
-    insertMovie.run(
-      1300968,
-      'The Hunger Games: Sunrise on the Reaping',
-      'Sci-Fi, Action, Adventure',
-      158,
-      'Set 24 years before the events of the original Hunger Games, the 50th Annual Hunger Games—the Second Quarter Quell—pits twice the usual number of tributes against one another. Sixteen-year-old Haymitch Abernathy from District 12 enters the arena and dares to challenge the Capitol from within.',
-      'https://image.tmdb.org/t/p/w500/5ffVOGY3x3Sn3jovzvycJeizpks.jpg',
-      'https://image.tmdb.org/t/p/w1280/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg',
-      'https://www.youtube.com/embed/lYXtL5TreOE',
-      7.6,
-      '2026-11-20',
-      JSON.stringify([
-        { name: 'Joseph Zada', character: 'Haymitch Abernathy' },
-        { name: 'Mckenna Grace', character: 'Maysilee Donner' },
-        { name: 'Ralph Fiennes', character: 'President Snow' },
-        { name: 'Jesse Plemons', character: 'Plutarch Heavensbee' },
-        { name: 'Elle Fanning', character: 'Effie Trinket' },
-        { name: 'Kieran Culkin', character: 'Caesar Flickerman' }
-      ]),
-      'now_showing'
-    );
-
-    insertMovie.run(
-      1400940,
-      'Clayface',
-      'Horror, Sci-Fi, Thriller',
-      108,
-      'After a local crime boss leaves rising Hollywood actor Matt Hagen horribly disfigured, he turns to an experimental treatment that restores his appearance. When unforeseen side effects warp his body and grip on reality, Matt spirals down a dark path of obsession and vengeance.',
-      'https://image.tmdb.org/t/p/w500/9l1NuFjel2j89hiuiJbsxfblqjy.jpg',
-      'https://image.tmdb.org/t/p/w1280/xSDoxv4pHvs4xZjvTb0Iqg1A6ro.jpg',
-      'https://www.youtube.com/embed/OGO4Mqvo3jI',
-      7.4,
-      '2026-10-23',
-      JSON.stringify([
-        { name: 'Tom Rhys Harries', character: 'Matt Hagen / Clayface' },
-        { name: 'Naomi Ackie', character: 'Caitlyn Corr' },
-        { name: 'Max Minghella' },
-        { name: 'David Dencik' },
-        { name: 'Eddie Marsan' }
-      ]),
-      'now_showing'
-    );
-
-    insertMovie.run(
-      1368337,
-      'The Odyssey',
-      'Action, Adventure, Fantasy',
-      173,
-      "Adapted from Homer's ancient Greek epic by Christopher Nolan, Odysseus, the king of Ithaca, endures a perilous decade-long voyage home after the Trojan War—confronting monsters, wrathful gods, and treacherous seas to reunite with his wife Penelope and son Telemachus.",
-      'https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg',
-      'https://image.tmdb.org/t/p/w1280/c7btGYblBnfAaw713WvFM0Kimc7.jpg',
-      'https://www.youtube.com/embed/f_bKjZeJBBI',
-      8.2,
-      '2026-07-17',
-      JSON.stringify([
-        { name: 'Matt Damon', character: 'Odysseus' },
-        { name: 'Tom Holland', character: 'Telemachus' },
-        { name: 'Anne Hathaway', character: 'Penelope' },
-        { name: 'Robert Pattinson', character: 'Antinous' },
-        { name: 'Zendaya', character: 'Athena' },
-        { name: "Lupita Nyong'o", character: 'Helen of Troy / Clytemnestra' }
-      ]),
-      'now_showing'
-    );
-
-    insertMovie.run(
-      null,
-      'King',
-      'Action, Thriller',
-      197,
-      'Directed by Siddharth Anand, King follows a feared, enigmatic underworld figure haunted by a violent past. Thrust into a high-stakes game of power, betrayal, and vengeance, he risks everything to protect the one person who could change his fate.',
-      '/images/movies/king-poster.jpg',
-      '/images/movies/king-backdrop.jpg',
-      'https://www.youtube.com/embed/ICA0FzFn1eE',
-      0,
-      '2026-12-24',
-      JSON.stringify([
-        { name: 'Shah Rukh Khan' },
-        { name: 'Suhana Khan' },
-        { name: 'Deepika Padukone' },
-        { name: 'Abhishek Bachchan' },
-        { name: 'Anil Kapoor' },
-        { name: 'Rani Mukerji' }
-      ]),
-      'coming_soon'
-    );
+    lineup2026.forEach(movie => insertMovie.run(...movie));
+    db.prepare('INSERT OR IGNORE INTO schema_migrations (id) VALUES (?)').run('seed_2026_lineup_v1');
 
     console.log('Seeded initial movies.');
+  }
+
+  // One-time migration to add the 2026 lineup to existing sample catalogs (never resurrects deleted movies later)
+  const applied2026 = db.prepare('SELECT 1 FROM schema_migrations WHERE id = ?').get('seed_2026_lineup_v1');
+  if (sampleCatalog && !freshCatalog && !applied2026) {
+    let added = 0;
+    for (const movie of lineup2026) {
+      const [tmdbId, title] = movie;
+      const exists = tmdbId
+        ? db.prepare('SELECT id FROM movies WHERE tmdb_id = ?').get(tmdbId)
+        : db.prepare('SELECT id FROM movies WHERE title = ?').get(title);
+      if (!exists) {
+        insertMovie.run(...movie);
+        added++;
+      }
+    }
+    db.prepare('INSERT INTO schema_migrations (id) VALUES (?)').run('seed_2026_lineup_v1');
+    if (added > 0) console.log(`Added ${added} movie(s) from the 2026 lineup.`);
   }
 
   // Seed sample showtimes if empty
