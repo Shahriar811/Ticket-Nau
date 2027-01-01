@@ -2,7 +2,7 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
-const { cinemaNow } = require('../services/cinema');
+const { cinemaNow, upcomingShowSql } = require('../services/cinema');
 const { databasePath } = require('../services/storage-paths');
 
 const dbDir = path.dirname(databasePath);
@@ -444,6 +444,103 @@ function seed() {
 
     console.log('Seeded sample bookings.');
   }
+
+  // One-time migration to ensure every now_showing movie in a sample catalog has upcoming screenings
+  const appliedNowShowingShows = db.prepare('SELECT 1 FROM schema_migrations WHERE id = ?').get('seed_now_showing_showtimes_v1');
+  if (sampleCatalog && !appliedNowShowingShows) {
+    const addedShows = seedMissingNowShowingShows();
+    db.prepare('INSERT INTO schema_migrations (id) VALUES (?)').run('seed_now_showing_showtimes_v1');
+    if (addedShows > 0) console.log(`Added ${addedShows} upcoming showtime(s) for now-showing movies.`);
+  }
+}
+
+function showInterval(date, time, duration) {
+  const start = Date.parse(date + 'T' + time + ':00Z');
+  return { start, end: start + ((duration || 120) + 20) * 60_000 };
+}
+
+function hasShowConflict(hallId, date, time, duration) {
+  const requested = showInterval(date, time, duration);
+  const nearby = db.prepare(`
+    SELECT s.show_date, s.show_time, m.duration
+    FROM showtimes s JOIN movies m ON m.id = s.movie_id
+    WHERE s.hall_id = ? AND s.status = 'active'
+      AND s.show_date BETWEEN date(?, '-1 day') AND date(?, '+1 day')
+  `).all(hallId, date, date);
+  return nearby.some(show => {
+    const existing = showInterval(show.show_date, show.show_time, show.duration);
+    return requested.start < existing.end && requested.end > existing.start;
+  });
+}
+
+function seedMissingNowShowingShows() {
+  const halls = db.prepare('SELECT id, screen_type FROM halls ORDER BY id').all();
+  if (!halls.length) return 0;
+
+  const now = cinemaNow();
+  const moviesWithoutShows = db.prepare(`
+    SELECT m.id, m.duration
+    FROM movies m
+    WHERE m.status = 'now_showing'
+      AND NOT EXISTS (
+        SELECT 1 FROM showtimes s
+        WHERE s.movie_id = m.id AND ${upcomingShowSql}
+      )
+    ORDER BY m.id
+  `).all(now.date, now.time);
+  if (!moviesWithoutShows.length) return 0;
+
+  const today = new Date(`${now.date}T00:00:00Z`).getTime();
+  const day = 86_400_000;
+  const days = [1, 2, 3].map(offset => new Date(today + day * offset).toISOString().slice(0, 10));
+  const timeSlots = ['10:30', '14:00', '17:30', '21:00'];
+  const hallPricing = (screenType, slotIdx) => {
+    if (screenType === 'IMAX') return { format: 'IMAX', price: slotIdx >= 3 ? 500 : 450 };
+    if (screenType === 'VIP') return { format: 'IMAX', price: 600 };
+    return { format: slotIdx % 2 === 1 ? '3D' : '2D', price: slotIdx >= 3 ? 380 : 350 };
+  };
+
+  const insertShow = db.prepare(`
+    INSERT INTO showtimes (movie_id, hall_id, show_date, show_time, price, format, status)
+    VALUES (?, ?, ?, ?, ?, ?, 'active')
+  `);
+
+  let added = 0;
+  moviesWithoutShows.forEach((movie, movieIdx) => {
+    const usedDays = new Set();
+    const usedHalls = new Set();
+    let scheduled = 0;
+    const target = Math.min(3, days.length);
+
+    for (const requireNewDay of [true, false]) {
+      for (let dOffset = 0; dOffset < days.length && scheduled < target; dOffset++) {
+        const showDate = days[(movieIdx + dOffset) % days.length];
+        if (requireNewDay && usedDays.has(showDate)) continue;
+
+        let placed = false;
+        for (const preferNewHall of [true, false]) {
+          for (let hOffset = 0; hOffset < halls.length && !placed; hOffset++) {
+            const hall = halls[(movieIdx + dOffset + hOffset) % halls.length];
+            if (preferNewHall && usedHalls.has(hall.id)) continue;
+            for (let tOffset = 0; tOffset < timeSlots.length && !placed; tOffset++) {
+              const slotIdx = (movieIdx + dOffset + tOffset) % timeSlots.length;
+              const showTime = timeSlots[slotIdx];
+              if (hasShowConflict(hall.id, showDate, showTime, movie.duration)) continue;
+              const { format, price } = hallPricing(hall.screen_type, slotIdx);
+              insertShow.run(movie.id, hall.id, showDate, showTime, price, format);
+              usedDays.add(showDate);
+              usedHalls.add(hall.id);
+              scheduled++;
+              added++;
+              placed = true;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  return added;
 }
 
 module.exports = {
